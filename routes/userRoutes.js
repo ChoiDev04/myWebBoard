@@ -42,4 +42,51 @@ router.route('/reg')
      }
 });
 
+router.route('/login')
+.get((req,res) => {
+    res.render('login');
+})
+.post(async(req,res)=>{
+     // post data 가져오기
+     const {userid, passwd} = req.body;
+     if ( !userid || !passwd ) {
+        return res.status(400).send('필수값이 입력되지 않았습니다.');
+     }
+
+     // mysql 연결 불러오기
+     let dbConn = require('../db/dbConnect');
+     // 사용자 존재 여부 조회
+     try {
+        let sql = `SELECT * FROM user WHERE userid='${userid}' AND passwd=password('${passwd}')`;
+        let [rows] = await dbConn.query(sql);
+        
+        if( rows.length == 0 ) {
+            console.error('로그인 실패');
+            return res.render('login_res', {error: true, msg: '아이디 또는 비밀번호 가 일치하지 않습니다.'});
+        }
+        // 로그인 성공
+        let name = rows[0].name;
+        // 세션에 사용자 정보 저장
+        req.session.userid = userid;
+        req.session.name = name;
+        return res.render('login_res', {error: false, name: name});
+     } catch(err) {
+        console.error('select 쿼리 실행 오류 발생:', err);
+        return res.status(400).send('쿼리 실행 오류');
+     }    
+
+
+});
+
+router.route('/info')
+.get((req,res)=>{
+    // 세션에서 로그인 사요자 정보 가져오기
+    const userid = req.session.userid
+    const name = req.session.name
+    if ( !userid || !name ) {
+        return res.status(401).send('로그인이 필요합니다.')
+    }
+    return res.status(200).send(`사용자 정보: ${userid} / ${name}`);
+});
+
 module.exports = router;
