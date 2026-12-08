@@ -139,9 +139,26 @@ router.route('/edit/:idx')
 });
 
 // 글 삭제
-router.route('/del')
+router.route('/del/:idx')
 .get(async(req,res)=>{
+   let idx = req.params.idx;
+   return res.render('del', {idx: idx});
 })
+.post(async (req, res)=>{
+   let idx = req.params.idx;
+
+   let dbConn = require('../db/dbConnect');
+   try {
+         // 글 수정 쿼리
+        let sql = `DELETE FROM board WHERE idx=${idx}`;
+        let [results] = await dbConn.query(sql);
+
+        return res.render('del_res', { error: false });
+     } catch(err) {
+        console.error('delete 쿼리 오류:', err);
+        return res.render('del_res', { error: true });
+     }
+});
 
 // 모듈 내보내기
 module.exports = router;
