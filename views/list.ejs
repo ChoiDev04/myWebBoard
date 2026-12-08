@@ -21,8 +21,8 @@
         <tr>
             <td><%= row.idx %></td>
             <td><%= row.userid %></td>
-            <td><%= row.title %></td>
-            <td><%= row.reg_data %></td>
+            <td><a href="/board/view/<%= row.idx %>"><%= row.title %></a></td>
+            <td><%= row.reg_date %></td>
             <td><%= row.hit %></td>
         </tr>
         <% } %>
@@ -39,7 +39,7 @@
                 <%}%>
             </td>
             <td>
-
+               
             </td>
             <td width="33%">
                 <% if( next < totalPage ) { %>

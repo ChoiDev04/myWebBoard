@@ -41,7 +41,7 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
    let totalPage = 0; // 전체 페이지 수
    let offset = 0; // 페이지의 첫 글의 위치
    try {
-      let sql = 'SELECT COUNT(*) FROM board'; // 전체 레코드 수 조회
+      let sql = 'SELECT COUNT(*) AS cnt FROM board'; // 전체 레코드 수 조회
       let [results] = await dbConn.query(sql);
       totalCount = results[0].cnt;
       totalPage = Math.ceil(totalCount/pageCount);
@@ -55,7 +55,7 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
 
    // 해당 페이지 글 목록 불러오기
    try {
-      let sql = `SELECT * FROM board ORDER BY idx DESC LIMIT ${offset}, ${pageCount}`;
+      let sql = `SELECT idx, userid, title, reg_date, hit FROM board ORDER BY idx DESC limit ${offset}, ${pageCount}`;
       let [rows] = await dbConn.query(sql);
       return res.render('list', {rows: rows, page: page, totalPage: totalPage});
    } catch(err) {
@@ -65,7 +65,60 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
 
 });
 
+// 글 보기
+router.route('/view/:idx')
+.get(async(req,res)=>{
+   // 글번호 파라메터 받기
+   let idx = req.params.idx;
 
+   // db 연결
+   let dbConn = require('../db/dbConnect');
+
+   function nl2br(str) {
+      if( typeof str != 'string') return str;
+      return str.replace(/\n/g, '<br>');
+   }
+
+   try{
+      // 해당 글 불러오기
+      let sql = `SELECT * FROM board WHERE idx = ${idx}`;
+      let [rows] = await dbConn.query(sql);
+      if(rows.length == 0) return res.status(400).send('글이 존재하지 않습니다.');
+      
+      //개행처리
+      rows[0].content = nl2br(rows[0].content);
+
+      return res.render('view', {row: rows[0]});
+   } catch(err) {
+      console.error(`${idx} 번호글 조회 오류:`, err);
+      return res.status(400).send('글 조회 오류');
+   }
+});
+
+// 글 수정
+router.route('/edit/:idx')
+.get(async(req,res)=>{
+   let idx = req.params.idx;
+
+    // db 연결
+   let dbConn = require('../db/dbConnect');
+
+   try{
+      // 해당 글 불러오기
+      let sql = `SELECT * FROM board WHERE idx = ${idx}`;
+      let [rows] = await dbConn.query(sql);
+      if(rows.length == 0) return res.status(400).send('글이 존재하지 않습니다.');
+      return res.render('edit', {row: rows[0]});
+   } catch(err) {
+      console.error(`${idx} 번호글 조회 오류:`, err);
+      return res.status(400).send('글 조회 오류');
+   }
+})
+
+// 글 삭제
+router.route('/del')
+.get(async(req,res)=>{
+})
 
 // 모듈 내보내기
 module.exports = router;
