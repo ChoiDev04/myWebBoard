@@ -114,6 +114,29 @@ router.route('/edit/:idx')
       return res.status(400).send('글 조회 오류');
    }
 })
+.post(async(req,res) => {
+     let idx = req.params.idx;
+
+     // post data 가져오기
+     let {userid, title, content} = req.body;
+     if ( !userid || !title || !content ) {
+          return res.status(400).send('필수값이 입력되지 않았습니다.');
+     }
+
+     // db 연결
+     let dbConn = require('../db/dbConnect');
+     
+     try {
+         // 글 수정 쿼리
+        let sql = `UPDATE board SET title='${title}', content='${content}' where idx=${idx}`;
+        let [results] = await dbConn.query(sql);
+        // console.log('글쓰기 성공', res);
+        return res.render('edit_res', { error: false });
+     } catch(err) {
+        console.error('update 쿼리 오류:', err);
+        return res.render('edit_res', { error: true });
+     }
+});
 
 // 글 삭제
 router.route('/del')
