@@ -3,11 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title>글수정 - SoyMilk</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -57,8 +59,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="content">내용</label>
-                    <textarea id="content" name="content" class="form-textarea" required><%= row.content %></textarea>
+                    <label class="form-label">내용 <span class="label-hint">(이미지 버튼으로 Imgur·Tenor 외부 링크 삽입 가능)</span></label>
+                    <input type="hidden" id="content" name="content">
+                    <div id="editor" class="quill-editor"></div>
                 </div>
 
                 <div class="form-actions">
@@ -70,5 +73,18 @@
             </form>
         </section>
     </main>
+
+    <script type="application/json" id="initial-content"><%- initialContentJson %></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="/js/editor.js"></script>
+    <script>
+        const initialContent = JSON.parse(document.getElementById('initial-content').textContent);
+        initBoardEditor({
+            formName: 'write',
+            editorSelector: '#editor',
+            hiddenInputId: 'content',
+            initialContent: initialContent
+        });
+    </script>
 </body>
 </html>

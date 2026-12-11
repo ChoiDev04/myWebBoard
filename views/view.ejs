@@ -3,11 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title><%= row.title %> - SoyMilk</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <% if (isDelta) { %>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.bubble.css">
+    <% } %>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -51,8 +55,11 @@
             </div>
 
             <div class="article-body">
-                <!-- html 출력 %= %- 사용 -->
-                <%- row.content %>
+                <% if (isDelta) { %>
+                    <div id="quill-viewer" class="quill-viewer"></div>
+                <% } else { %>
+                    <div class="article-plain"><%= row.content %></div>
+                <% } %>
             </div>
 
             <div class="vote-box">
@@ -168,6 +175,20 @@
             </form>
         </section>
     </main>
+
+    <% if (isDelta) { %>
+    <script type="application/json" id="article-delta"><%- deltaJson %></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script>
+        const articleDelta = JSON.parse(document.getElementById('article-delta').textContent);
+        const viewer = new Quill('#quill-viewer', {
+            theme: 'bubble',
+            readOnly: true,
+            modules: { toolbar: false }
+        });
+        viewer.setContents(articleDelta);
+    </script>
+    <% } %>
 
     <script>
         const boardIdx = '<%= row.idx %>';

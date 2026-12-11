@@ -1277,6 +1277,150 @@ a.page-item:hover {
     display: flex;
 }
 
+/* 기존 일반 텍스트 게시글 출력 */
+.article-plain {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* Quill v2 다크 테마 (snow 에디터 & bubble 뷰어) */
+/* 사람살려!!! ㅠㅠㅠㅠㅠㅠㅠ */
+.ql-toolbar.ql-snow {
+    background-color: #222222;
+    border: 1px solid #383838;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    font-family: inherit;
+}
+
+.ql-container.ql-snow {
+    background-color: var(--bg-input);
+    border: 1px solid #383838;
+    border-top: none;
+    border-bottom-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text-main);
+}
+
+.quill-editor .ql-editor {
+    min-height: 280px;
+    line-height: 1.7;
+    color: var(--text-main);
+}
+
+.ql-editor.ql-blank::before {
+    color: #666666;
+    font-style: normal;
+}
+
+.ql-snow .ql-stroke {
+    stroke: #bdbdbd;
+}
+
+.ql-snow .ql-fill,
+.ql-snow .ql-stroke.ql-fill {
+    fill: #bdbdbd;
+}
+
+.ql-snow .ql-picker {
+    color: #bdbdbd;
+}
+
+.ql-snow .ql-picker-options {
+    background-color: #222222;
+    border: 1px solid #444444;
+    color: var(--text-main);
+}
+
+.ql-snow .ql-picker-item:hover,
+.ql-snow .ql-picker-item.ql-selected {
+    color: #ffffff;
+}
+
+.ql-snow.ql-toolbar button:hover .ql-stroke,
+.ql-snow.ql-toolbar button.ql-active .ql-stroke,
+.ql-snow .ql-picker-label:hover .ql-stroke,
+.ql-snow .ql-picker-label.ql-active .ql-stroke {
+    stroke: #ffffff;
+}
+
+.ql-snow.ql-toolbar button:hover .ql-fill,
+.ql-snow.ql-toolbar button.ql-active .ql-fill,
+.ql-snow .ql-picker-label:hover .ql-fill,
+.ql-snow .ql-picker-label.ql-active .ql-fill {
+    fill: #ffffff;
+}
+
+.ql-snow.ql-toolbar button.ql-active,
+.ql-snow .ql-picker-label.ql-active {
+    background-color: #323232;
+    border-radius: 2px;
+}
+
+.ql-snow .ql-tooltip {
+    background-color: #222222;
+    border: 1px solid #444444;
+    color: var(--text-main);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.ql-snow .ql-tooltip input[type="text"] {
+    background-color: var(--bg-input);
+    border: 1px solid #444444;
+    color: var(--text-main);
+}
+
+.ql-snow .ql-tooltip a {
+    color: #79b8ff;
+}
+
+/* Quill 본문 공통 (에디터 & 뷰어) */
+.ql-editor a {
+    color: #6cb4ff;
+    text-decoration: underline;
+}
+
+.ql-editor blockquote {
+    border-left: 3px solid #555555;
+    margin: 8px 0;
+    padding-left: 14px;
+    color: var(--text-sub);
+}
+
+.ql-editor .ql-code-block-container {
+    background-color: #141414;
+    border: 1px solid #323232;
+    border-radius: 3px;
+    padding: 10px 12px;
+    color: #dcdcdc;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+}
+
+.ql-editor img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 8px 0;
+    border-radius: 3px;
+}
+
+/* Quill bubble 뷰어 (글보기 전용) */
+.quill-viewer.ql-container.ql-bubble {
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text-main);
+}
+
+.quill-viewer .ql-editor {
+    padding: 0;
+    line-height: 1.75;
+    color: var(--text-main);
+    overflow-y: visible;
+}
+
 /* 반응형 (모바일 / 좁은 화면) (잘 작동할지는 모르겠음)*/
 @media (max-width: 680px) {
     .container {

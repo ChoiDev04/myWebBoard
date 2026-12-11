@@ -189,6 +189,119 @@ function sanitizeReturnQuery(raw) {
    return raw;
 }
 
+// 외부 이미지 / GIF URL 정규화
+async function resolveMediaUrl(rawUrl) {
+   if (typeof rawUrl !== 'string') return '';
+   const trimmed = rawUrl.trim();
+   if (!trimmed || /\s/.test(trimmed)) return '';
+
+   let parsed;
+   try {
+      parsed = new URL(trimmed);
+   } catch {
+      return '';
+   }
+   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+
+   // Imgur 단일 이미지 공유 링크
+   if ((parsed.hostname === 'imgur.com' || parsed.hostname === 'www.imgur.com')) {
+      const segs = parsed.pathname.split('/').filter(Boolean);
+      if (segs.length === 1 && /^[A-Za-z0-9]+$/.test(segs[0])) {
+         return `https://i.imgur.com/${segs[0]}.png`;
+      }
+   }
+
+   // Tenor / Giphy 링크 변환 재활용
+   const resolvedGif = await resolveGifContent(trimmed);
+   return resolvedGif;
+}
+
+// Quill Delta JSON 여부 판정
+function parseQuillDelta(rawContent) {
+   if (typeof rawContent !== 'string') return null;
+   try {
+      const parsed = JSON.parse(rawContent);
+      if (parsed && Array.isArray(parsed.ops)) {
+         return parsed;
+      }
+   } catch {
+      return null;
+   }
+   return null;
+}
+
+// 게시글 본문 검증 (Delta JSON의 Base64/위험 프로토콜 차단 및 TEXT 용량 제한 확인)
+function validateBoardContent(rawContent) {
+   if (typeof rawContent !== 'string' || !rawContent.trim()) {
+      return { ok: false, msg: '내용이 입력되지 않았습니다.' };
+   }
+
+   const parsed = parseQuillDelta(rawContent);
+   if (parsed) {
+      let hasContent = false;
+      const cleanOps = [];
+
+      for (const op of parsed.ops) {
+         if (!op || typeof op !== 'object') continue;
+         const nextOp = { ...op };
+
+         if (typeof op.insert === 'string') {
+            if (op.insert.trim().length > 0) hasContent = true;
+         } else if (op.insert && typeof op.insert === 'object') {
+            if (typeof op.insert.image === 'string') {
+               let imgUrl;
+               try {
+                  imgUrl = new URL(op.insert.image);
+               } catch {
+                  return { ok: false, msg: '올바르지 않은 이미지 URL이 포함되어 있습니다.' };
+               }
+               if (imgUrl.protocol !== 'http:' && imgUrl.protocol !== 'https:') {
+                  return { ok: false, msg: '외부 http/https 이미지 URL만 삽입할 수 있습니다.' };
+               }
+               nextOp.insert = { image: imgUrl.href };
+               hasContent = true;
+            } else {
+               continue;
+            }
+         } else {
+            continue;
+         }
+
+         if (nextOp.attributes && typeof nextOp.attributes === 'object') {
+            const attrs = { ...nextOp.attributes };
+            if (typeof attrs.link === 'string') {
+               try {
+                  const linkUrl = new URL(attrs.link);
+                  if (!['http:', 'https:', 'mailto:'].includes(linkUrl.protocol)) {
+                     delete attrs.link;
+                  }
+               } catch {
+                  delete attrs.link;
+               }
+            }
+            nextOp.attributes = attrs;
+         }
+
+         cleanOps.push(nextOp);
+      }
+
+      if (!hasContent) {
+         return { ok: false, msg: '내용이 입력되지 않았습니다.' };
+      }
+
+      const serialized = JSON.stringify({ ops: cleanOps });
+      if (Buffer.byteLength(serialized, 'utf8') > 60000) {
+         return { ok: false, msg: '게시글 용량이 너무 큽니다. 내용을 줄여서 작성해 주세요.' };
+      }
+      return { ok: true, content: serialized };
+   }
+
+   if (Buffer.byteLength(rawContent, 'utf8') > 60000) {
+      return { ok: false, msg: '게시글 용량이 너무 큽니다. 내용을 줄여서 작성해 주세요.' };
+   }
+   return { ok: true, content: rawContent };
+}
+
 // 라우터 설정
 router.route('/write')
    .get((req, res) => {
@@ -208,19 +321,35 @@ router.route('/write')
          return res.status(400).send('필수값이 입력되지 않았습니다.');
       }
 
+      const checked = validateBoardContent(content);
+      if (!checked.ok) {
+         return res.status(400).render('write_res', { error: true, msg: checked.msg });
+      }
+
       // mysql 연결 불러오기
       let dbConn = require('../db/dbConnect');
 
       // 글 등록
       try {
          let sql = 'INSERT INTO board VALUES(NULL, ?, ?, ?, 0, now(), ?)';
-         let [results] = await dbConn.query(sql, [userid, title, content, regIp]);
+         let [results] = await dbConn.query(sql, [userid, title, checked.content, regIp]);
          console.log('글쓰기 성공', results.insertId);
          return res.redirect('/board/list');
       } catch (err) {
          console.error('쿼리 실행 오류:', err);
          return res.status(500).render('write_res', { error: true, msg: '글등록 오류입니다.' });
       }
+   });
+
+// 에디터 외부 이미지/GIF URL 변환 API
+router.route('/resolve-media')
+   .post(async (req, res) => {
+      const rawUrl = req.body?.url;
+      const resolved = await resolveMediaUrl(rawUrl);
+      if (!resolved) {
+         return res.status(400).json({ error: '올바른 외부 이미지 또는 GIF URL(http/https)을 입력해 주세요.' });
+      }
+      return res.json({ url: resolved });
    });
 
 // 리스트 페이지
@@ -370,11 +499,6 @@ router.route('/view/:idx')
       // db 연결
       let dbConn = require('../db/dbConnect');
 
-      function nl2br(str) {
-         if (typeof str != 'string') return str;
-         return str.replace(/\n/g, '<br>');
-      }
-
       try {
          // 해당 글 불러오기 (작성자 이름 + 프로필 이모지 + 동명이인 수 + 추천/비추천 수 조회)
          let sql = `SELECT b.*, u.name AS author_name,
@@ -424,8 +548,10 @@ router.route('/view/:idx')
             commentRows.map((c) => decorateComment(c, req.session.userid))
          );
 
-         //개행처리
-         rows[0].content = nl2br(rows[0].content);
+         // 본문 형식 판별 (Quill Delta JSON vs 기존 일반 텍스트)
+         const deltaObj = parseQuillDelta(rows[0].content);
+         const isDelta = Boolean(deltaObj);
+         const deltaJson = isDelta ? JSON.stringify(deltaObj).replace(/</g, '\\u003c') : '';
          attachVoteInfo(attachAuthorInfo(rows[0]));
 
          return res.render('view', {
@@ -436,7 +562,9 @@ router.route('/view/:idx')
             viewQuery: viewQuery,
             votedUp: votedUp,
             votedDown: votedDown,
-            comments: comments
+            comments: comments,
+            isDelta: isDelta,
+            deltaJson: deltaJson
          });
       } catch (err) {
          console.error(`${idx} 번호글 조회 오류:`, err);
@@ -640,7 +768,8 @@ router.route('/edit/:idx')
          }
 
          rows[0].authorName = rows[0].author_name || rows[0].userid;
-         return res.render('edit', { row: rows[0], page: page });
+         const initialContentJson = JSON.stringify(rows[0].content || '').replace(/</g, '\\u003c');
+         return res.render('edit', { row: rows[0], page: page, initialContentJson: initialContentJson });
       } catch (err) {
          console.error(`${idx} 번호글 조회 오류:`, err);
          return res.status(400).send('글 조회 오류');
@@ -659,6 +788,11 @@ router.route('/edit/:idx')
          return res.status(400).send('필수값이 입력되지 않았습니다.');
       }
 
+      const checked = validateBoardContent(content);
+      if (!checked.ok) {
+         return res.status(400).render('edit_res', { error: true, msg: checked.msg });
+      }
+
       // db 연결
       let dbConn = require('../db/dbConnect');
 
@@ -673,7 +807,7 @@ router.route('/edit/:idx')
 
          // 글 수정 쿼리
          let sql = 'UPDATE board SET title = ?, content = ? WHERE idx = ? AND userid = ?';
-         await dbConn.query(sql, [title, content, idx, req.session.userid]);
+         await dbConn.query(sql, [title, checked.content, idx, req.session.userid]);
          return res.redirect(page > 0 ? `/board/list/${page}` : '/board/list');
       } catch (err) {
          console.error('update 쿼리 오류:', err);
