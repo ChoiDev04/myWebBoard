@@ -388,7 +388,98 @@ a {
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
+}
+
+/* 하단 필터(전체글/인기글) 및 정렬 바 */
+.board-toolbar {
+    display: inline-flex;
+    align-items: stretch;
+}
+
+.toolbar-sort-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.toolbar-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 12px;
+    margin-left: -1px;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 500;
+    color: var(--text-sub);
+    background-color: #202020;
+    border: 1px solid #3c3c3c;
+    cursor: pointer;
+    transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+    position: relative;
+}
+
+.toolbar-item:first-child {
+    margin-left: 0;
+    border-top-left-radius: 2px;
+    border-bottom-left-radius: 2px;
+}
+
+.toolbar-item i {
+    font-size: 12px;
+}
+
+.toolbar-item:hover {
+    background-color: #2c2c2c;
+    color: #ffffff;
+    z-index: 1;
+}
+
+.toolbar-item.active {
+    background-color: #303030;
+    color: #ffffff;
+    border-color: #585858;
+    font-weight: 600;
+    z-index: 2;
+}
+
+.toolbar-popular {
+    color: #e67c85;
+}
+
+.toolbar-popular i {
+    color: var(--accent-danger);
+}
+
+.toolbar-popular:hover {
+    background-color: #3a2024;
+    color: #ffffff;
+}
+
+.toolbar-popular.active {
+    background-color: var(--accent-danger);
+    border-color: var(--accent-danger);
+    color: #ffffff;
+}
+
+.toolbar-popular.active i {
+    color: #ffffff;
+}
+
+.toolbar-select {
+    background-color: #202020;
+    color: var(--text-main);
+    padding: 0 10px;
+    border-top-right-radius: 2px;
+    border-bottom-right-radius: 2px;
+}
+
+.toolbar-select:focus {
+    outline: none;
+    border-color: #6a6a6a;
+    z-index: 2;
 }
 
 .search-status {
@@ -411,7 +502,14 @@ a {
 /* 하단 검색 바 */
 .search-row {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.search-row.has-status {
+    justify-content: space-between;
 }
 
 .search-form {

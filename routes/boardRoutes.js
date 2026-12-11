@@ -52,24 +52,17 @@ function attachVoteInfo(row) {
    return row;
 }
 
-// 추천/비추천 테이블 자동 생성 (최초 1회)
-let voteTablePromise = null;
-function ensureVoteTable(dbConn) {
-   if (!voteTablePromise) {
-      voteTablePromise = dbConn.query(`
-         CREATE TABLE IF NOT EXISTS board_vote (
-            board_idx INT NOT NULL,
-            userid VARCHAR(20) NOT NULL,
-            vote_type VARCHAR(10) NOT NULL,
-            reg_date DATETIME NOT NULL,
-            PRIMARY KEY (board_idx, userid, vote_type)
-         )
-      `).catch((err) => {
-         voteTablePromise = null;
-         throw err;
-      });
+// 목록 필터/정렬/검색 쿼리스트링 생성
+function buildListQuery({ mode, sort, type, q }) {
+   const params = new URLSearchParams();
+   if (mode === 'popular') params.set('mode', 'popular');
+   if (sort === 'votes') params.set('sort', 'votes');
+   if (q) {
+      params.set('type', type || 'all');
+      params.set('q', q);
    }
-   return voteTablePromise;
+   const str = params.toString();
+   return str ? `?${str}` : '';
 }
 
 // 라우터 설정
@@ -112,26 +105,46 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
       let rawPage = Array.isArray(req.params.page) ? req.params.page[0] : req.params.page;
       let page = Number(rawPage) || 0; // page가 없으면 0
 
-      // 검색 조건 (제목+내용 / 제목 / 내용)
+      // 필터(전체글/인기글), 정렬(등록순/추천순), 검색(제목+내용/제목/내용)
+      const mode = req.query.mode === 'popular' ? 'popular' : 'all';
+      const sort = req.query.sort === 'votes' ? 'votes' : 'recent';
       const allowedTypes = ['all', 'title', 'content'];
       const type = allowedTypes.includes(req.query.type) ? req.query.type : 'all';
       const keyword = typeof req.query.q === 'string' ? req.query.q.trim() : '';
 
-      let whereSql = '';
-      let whereParams = [];
+      const whereClauses = [];
+      const whereParams = [];
       if (keyword) {
          const likeKeyword = `%${keyword}%`;
          if (type === 'title') {
-            whereSql = ' WHERE b.title LIKE ?';
-            whereParams = [likeKeyword];
+            whereClauses.push('b.title LIKE ?');
+            whereParams.push(likeKeyword);
          } else if (type === 'content') {
-            whereSql = ' WHERE b.content LIKE ?';
-            whereParams = [likeKeyword];
+            whereClauses.push('b.content LIKE ?');
+            whereParams.push(likeKeyword);
          } else {
-            whereSql = ' WHERE b.title LIKE ? OR b.content LIKE ?';
-            whereParams = [likeKeyword, likeKeyword];
+            whereClauses.push('(b.title LIKE ? OR b.content LIKE ?)');
+            whereParams.push(likeKeyword, likeKeyword);
          }
       }
+
+      if (mode === 'popular') {
+         whereClauses.push('(COALESCE(v.up_count, 0) - COALESCE(v.down_count, 0)) >= ?');
+         whereParams.push(POPULAR_THRESHOLD);
+      }
+
+      const whereSql = whereClauses.length > 0 ? ` WHERE ${whereClauses.join(' AND ')}` : '';
+      const orderSql = sort === 'votes'
+         ? 'ORDER BY (COALESCE(v.up_count, 0) - COALESCE(v.down_count, 0)) DESC, b.idx DESC'
+         : 'ORDER BY b.idx DESC';
+
+      const voteJoinSql = `LEFT JOIN (
+         SELECT board_idx,
+                SUM(CASE WHEN vote_type = 'up' THEN 1 ELSE 0 END) AS up_count,
+                SUM(CASE WHEN vote_type = 'down' THEN 1 ELSE 0 END) AS down_count
+         FROM board_vote
+         GROUP BY board_idx
+      ) v ON b.idx = v.board_idx`;
 
       // db 연결
       let dbConn = require('../db/dbConnect');
@@ -141,7 +154,7 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
       let totalPage = 0; // 전체 페이지 수
       let offset = 0; // 페이지의 첫 글의 위치
       try {
-         let sql = `SELECT COUNT(*) AS cnt FROM board b${whereSql}`; // 전체(또는 검색된) 레코드 수 조회
+         let sql = `SELECT COUNT(*) AS cnt FROM board b ${voteJoinSql}${whereSql}`;
          let [results] = await dbConn.query(sql, whereParams);
          totalCount = results[0].cnt;
          totalPage = Math.ceil(totalCount / pageCount);
@@ -159,24 +172,36 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
 
       // 해당 페이지 글 목록 불러오기 (작성자 이름 + 동명이인 수 + 추천/비추천 수 조회)
       try {
-         await ensureVoteTable(dbConn);
          let sql = `SELECT b.idx, b.userid, b.title, b.reg_date, b.hit, b.reg_ip,
                            u.name AS author_name,
                            (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt,
-                           (SELECT COUNT(*) FROM board_vote v WHERE v.board_idx = b.idx AND v.vote_type = 'up') AS up_count,
-                           (SELECT COUNT(*) FROM board_vote v WHERE v.board_idx = b.idx AND v.vote_type = 'down') AS down_count
+                           COALESCE(v.up_count, 0) AS up_count,
+                           COALESCE(v.down_count, 0) AS down_count
                     FROM board b
-                    LEFT JOIN user u ON b.userid = u.userid${whereSql}
-                    ORDER BY b.idx DESC LIMIT ?, ?`;
+                    LEFT JOIN user u ON b.userid = u.userid
+                    ${voteJoinSql}${whereSql}
+                    ${orderSql} LIMIT ?, ?`;
          let [rows] = await dbConn.query(sql, [...whereParams, offset, pageCount]);
          rows = rows.map((row) => attachVoteInfo(attachAuthorInfo(row)));
+
+         const listQuery = buildListQuery({ mode, sort, type, q: keyword });
+         const allModeUrl = `/board/list${buildListQuery({ mode: 'all', sort, type, q: keyword })}`;
+         const popularModeUrl = `/board/list${buildListQuery({ mode: 'popular', sort, type, q: keyword })}`;
+         const resetSearchUrl = `/board/list${buildListQuery({ mode, sort, type: 'all', q: '' })}`;
+
          return res.render('list', {
             rows: rows,
             page: page,
             totalPage: totalPage,
             totalCount: totalCount,
+            mode: mode,
+            sort: sort,
             type: type,
-            q: keyword
+            q: keyword,
+            listQuery: listQuery,
+            allModeUrl: allModeUrl,
+            popularModeUrl: popularModeUrl,
+            resetSearchUrl: resetSearchUrl
          });
       } catch (err) {
          console.error(`${page} 페이지 글목록 조회 오류:`, err);
@@ -195,14 +220,13 @@ router.route('/view/:idx')
       let page = Number(req.query.page) || 0;
       if (page < 0) page = 0;
 
+      const mode = req.query.mode === 'popular' ? 'popular' : 'all';
+      const sort = req.query.sort === 'votes' ? 'votes' : 'recent';
       const allowedTypes = ['all', 'title', 'content'];
       const type = allowedTypes.includes(req.query.type) ? req.query.type : 'all';
       const keyword = typeof req.query.q === 'string' ? req.query.q.trim() : '';
 
-      let backUrl = page > 0 ? `/board/list/${page}` : '/board/list';
-      if (keyword) {
-         backUrl += `?type=${encodeURIComponent(type)}&q=${encodeURIComponent(keyword)}`;
-      }
+      let backUrl = (page > 0 ? `/board/list/${page}` : '/board/list') + buildListQuery({ mode, sort, type, q: keyword });
 
       // db 연결
       let dbConn = require('../db/dbConnect');
@@ -213,7 +237,6 @@ router.route('/view/:idx')
       }
 
       try {
-         await ensureVoteTable(dbConn);
          // 해당 글 불러오기 (작성자 이름 + 동명이인 수 + 추천/비추천 수 조회)
          let sql = `SELECT b.*, u.name AS author_name,
                            (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt,
@@ -274,8 +297,6 @@ router.route('/vote/:idx')
       let dbConn = require('../db/dbConnect');
 
       try {
-         await ensureVoteTable(dbConn);
-
          // 게시글 존재 여부 확인
          let [postRows] = await dbConn.query('SELECT idx FROM board WHERE idx = ?', [idx]);
          if (postRows.length === 0) {
@@ -441,7 +462,6 @@ router.route('/del/:idx')
          }
 
          // 연관 추천 기록 및 글 삭제
-         await ensureVoteTable(dbConn);
          await dbConn.query('DELETE FROM board_vote WHERE board_idx = ?', [idx]);
 
          let sql = 'DELETE FROM board WHERE idx = ? AND userid = ?';
