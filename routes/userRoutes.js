@@ -13,6 +13,9 @@ router.route('/reg')
      if ( !userid || !passwd || !name || !email ) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
      }
+     if ( passwd.length < 8 ) {
+        return res.status(400).render('register_res', {error: true, msg: '비밀번호는 8자리 이상이어야 합니다.'});
+     }
 
      // mysql 연결 불러오기
      let dbConn = require('../db/dbConnect');
@@ -76,6 +79,22 @@ router.route('/login')
      }    
 
 
+});
+
+router.route('/logout')
+.get((req, res) => {
+    req.session.destroy((err) => {
+        if (err) console.error('로그아웃 오류:', err);
+        res.clearCookie('connect.sid');
+        return res.redirect('/users/login');
+    });
+})
+.post((req, res) => {
+    req.session.destroy((err) => {
+        if (err) console.error('로그아웃 오류:', err);
+        res.clearCookie('connect.sid');
+        return res.redirect('/users/login');
+    });
 });
 
 router.route('/info')

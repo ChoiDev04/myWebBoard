@@ -17,6 +17,12 @@
                 <a href="/" class="brand"><span class="brand-emoji" aria-hidden="true">🥛</span>SoyMilk</a>
             </div>
             <div class="nav-right">
+                <% if (typeof loginUser !== 'undefined' && loginUser) { %>
+                    <span class="nav-user"><i class="fa-solid fa-user"></i><%= loginUser.name %></span>
+                    <form action="/users/logout" method="post" class="nav-logout-form">
+                        <button type="submit" class="nav-link nav-logout-btn"><i class="fa-solid fa-right-from-bracket"></i>로그아웃</button>
+                    </form>
+                <% } %>
             </div>
         </div>
     </header>
@@ -35,7 +41,7 @@
 
                 <div class="form-group">
                     <label class="form-label" for="userid">작성자</label>
-                    <input type="text" id="userid" name="userid" class="form-input" value="<%= row.userid %>" readonly required>
+                    <input type="text" id="userid" name="userid" class="form-input" value="<%= row.authorName %>" readonly required>
                 </div>
 
                 <div class="form-group">

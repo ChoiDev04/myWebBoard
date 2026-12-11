@@ -9,6 +9,8 @@ const crypto = require('crypto');
 
 // 서버 생성
 const app = express();
+// 프록시 환경(Render 등)에서 클라이언트 IP 정상 인식
+app.set('trust proxy', 1);
 // 포트 설정
 const PORT = Number(process.env.PORT) || 3000;
 
@@ -33,6 +35,15 @@ app.use(session({
         maxAge: 1000*60*24
     }
 }));
+
+// 모든 뷰에서 로그인 사용자 정보 접근 가능하게 설정
+app.use((req, res, next) => {
+    res.locals.loginUser = req.session.userid ? {
+        userid: req.session.userid,
+        name: req.session.name || req.session.userid
+    } : null;
+    next();
+});
 
 //라우터 미들웨어 등록
 app.get('/', (req, res) => {

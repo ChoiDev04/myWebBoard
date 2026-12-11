@@ -107,6 +107,40 @@ a {
     background-color: #2c2c2c;
 }
 
+.nav-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-main);
+    font-weight: 500;
+}
+
+.nav-user i {
+    font-size: 12px;
+    color: var(--text-sub);
+}
+
+.nav-logout-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.nav-logout-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: 1px solid #3c3c3c;
+    font-family: inherit;
+    padding: 4px 10px;
+    cursor: pointer;
+}
+
+.nav-logout-btn i {
+    font-size: 12px;
+}
+
 /* 메인 컨테이너 & 게시판 박스 */
 .container {
     max-width: 1000px;
@@ -287,11 +321,18 @@ a {
 }
 
 .board-table .col-author {
-    width: 130px;
+    width: 155px;
     color: #bdbdbd;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.author-ip {
+    margin-left: 3px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
 }
 
 .board-table .col-date {
@@ -512,6 +553,13 @@ a.page-item:hover {
     color: var(--text-sub);
 }
 
+.label-hint {
+    margin-left: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
 .form-input,
 .form-textarea {
     width: 100%;
@@ -529,6 +577,11 @@ a.page-item:hover {
 .form-textarea:focus {
     outline: none;
     border-color: #6a6a6a;
+}
+
+.form-input.input-invalid,
+.form-input.input-invalid:focus {
+    border-color: var(--accent-danger);
 }
 
 .form-input[readonly] {

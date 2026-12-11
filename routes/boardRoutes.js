@@ -12,14 +12,48 @@ function requireLogin(req, res, next) {
 }
 router.use(requireLogin);
 
+// 클라이언트 IPv4 추출 (reg_ip)
+function getClientIp(req) {
+   let ip = req.headers['x-forwarded-for'] || req.ip || req.socket?.remoteAddress || '';
+   if (Array.isArray(ip)) ip = ip[0];
+   if (typeof ip === 'string') {
+      ip = ip.split(',')[0].trim();
+      if (ip.startsWith('::ffff:')) ip = ip.slice(7);
+      if (ip === '::1') ip = '127.0.0.1'; // 루프백
+   }
+   return ip.slice(0, 15);
+}
+
+// IP 앞 2개 반환 (예: 123.123)
+function formatShortIp(ip) {
+   if (!ip) return '';
+   const parts = ip.split('.');
+   if (parts.length >= 2) {
+      return `${parts[0]}.${parts[1]}`;
+   }
+   return ip;
+}
+
+// 작성자 표시용 이름 및 중복 시 IP 세팅
+function attachAuthorInfo(row) {
+   row.authorName = row.author_name || row.userid;
+   const shortIp = formatShortIp(row.reg_ip);
+   row.authorIp = Number(row.name_cnt) > 1 && shortIp ? shortIp : '';
+   return row;
+}
+
 // 라우터 설정
 router.route('/write')
    .get((req, res) => {
-      res.render('write', { userid: req.session.userid });
+      res.render('write', {
+         userid: req.session.userid,
+         authorName: req.session.name || req.session.userid
+      });
    })
    .post(async (req, res) => {
       // 세션에서 로그인한 사용자 아이디 가져오기
       const userid = req.session.userid;
+      const regIp = getClientIp(req);
 
       // post data 가져오기
       const { title, content } = req.body || {};
@@ -32,8 +66,8 @@ router.route('/write')
 
       // 글 등록
       try {
-         let sql = "INSERT INTO board VALUES(NULL, ?, ?, ?, 0, now(), '')";
-         let [results] = await dbConn.query(sql, [userid, title, content]);
+         let sql = 'INSERT INTO board VALUES(NULL, ?, ?, ?, 0, now(), ?)';
+         let [results] = await dbConn.query(sql, [userid, title, content, regIp]);
          console.log('글쓰기 성공', results.insertId);
          return res.redirect('/board/list');
       } catch (err) {
@@ -58,13 +92,13 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
       if (keyword) {
          const likeKeyword = `%${keyword}%`;
          if (type === 'title') {
-            whereSql = ' WHERE title LIKE ?';
+            whereSql = ' WHERE b.title LIKE ?';
             whereParams = [likeKeyword];
          } else if (type === 'content') {
-            whereSql = ' WHERE content LIKE ?';
+            whereSql = ' WHERE b.content LIKE ?';
             whereParams = [likeKeyword];
          } else {
-            whereSql = ' WHERE title LIKE ? OR content LIKE ?';
+            whereSql = ' WHERE b.title LIKE ? OR b.content LIKE ?';
             whereParams = [likeKeyword, likeKeyword];
          }
       }
@@ -77,7 +111,7 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
       let totalPage = 0; // 전체 페이지 수
       let offset = 0; // 페이지의 첫 글의 위치
       try {
-         let sql = `SELECT COUNT(*) AS cnt FROM board${whereSql}`; // 전체(또는 검색된) 레코드 수 조회
+         let sql = `SELECT COUNT(*) AS cnt FROM board b${whereSql}`; // 전체(또는 검색된) 레코드 수 조회
          let [results] = await dbConn.query(sql, whereParams);
          totalCount = results[0].cnt;
          totalPage = Math.ceil(totalCount / pageCount);
@@ -93,10 +127,16 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
          return res.status(400).send('게시판 목록 조회 오류');
       }
 
-      // 해당 페이지 글 목록 불러오기
+      // 해당 페이지 글 목록 불러오기 (작성자 이름 + 동명이인 수 조회)
       try {
-         let sql = `SELECT idx, userid, title, reg_date, hit FROM board${whereSql} ORDER BY idx DESC LIMIT ?, ?`;
+         let sql = `SELECT b.idx, b.userid, b.title, b.reg_date, b.hit, b.reg_ip,
+                           u.name AS author_name,
+                           (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt
+                    FROM board b
+                    LEFT JOIN user u ON b.userid = u.userid${whereSql}
+                    ORDER BY b.idx DESC LIMIT ?, ?`;
          let [rows] = await dbConn.query(sql, [...whereParams, offset, pageCount]);
+         rows = rows.map(attachAuthorInfo);
          return res.render('list', {
             rows: rows,
             page: page,
@@ -140,8 +180,12 @@ router.route('/view/:idx')
       }
 
       try {
-         // 해당 글 불러오기
-         let sql = 'SELECT * FROM board WHERE idx = ?';
+         // 해당 글 불러오기 (작성자 이름 + 동명이인 수 조회)
+         let sql = `SELECT b.*, u.name AS author_name,
+                           (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt
+                    FROM board b
+                    LEFT JOIN user u ON b.userid = u.userid
+                    WHERE b.idx = ?`;
          let [rows] = await dbConn.query(sql, [idx]);
          if (rows.length == 0) return res.status(404).send('글이 존재하지 않습니다.');
 
@@ -155,6 +199,7 @@ router.route('/view/:idx')
 
          //개행처리
          rows[0].content = nl2br(rows[0].content);
+         attachAuthorInfo(rows[0]);
 
          return res.render('view', { row: rows[0], page: page, isAuthor: isAuthor, backUrl: backUrl });
       } catch (err) {
@@ -177,7 +222,10 @@ router.route('/edit/:idx')
 
       try {
          // 해당 글 불러오기
-         let sql = 'SELECT * FROM board WHERE idx = ?';
+         let sql = `SELECT b.*, u.name AS author_name
+                    FROM board b
+                    LEFT JOIN user u ON b.userid = u.userid
+                    WHERE b.idx = ?`;
          let [rows] = await dbConn.query(sql, [idx]);
          if (rows.length == 0) return res.status(404).send('글이 존재하지 않습니다.');
 
@@ -185,6 +233,7 @@ router.route('/edit/:idx')
             return res.status(403).render('edit_res', { error: true, msg: '작성자만 수정할 수 있습니다.' });
          }
 
+         rows[0].authorName = rows[0].author_name || rows[0].userid;
          return res.render('edit', { row: rows[0], page: page });
       } catch (err) {
          console.error(`${idx} 번호글 조회 오류:`, err);
