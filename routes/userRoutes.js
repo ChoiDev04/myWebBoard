@@ -2,6 +2,22 @@
 const express = require('express');
 // 라우터 생성
 const router = express.Router();
+
+// 단일 이모지 여부 검증 (빈 문자열은 기본 아이콘 복구용으로 허용)
+function isValidSingleEmoji(str) {
+    if (typeof str !== 'string') return false;
+    const trimmed = str.trim();
+    if (!trimmed) return true;
+    if (trimmed.length > 32) return false;
+
+    const segmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' });
+    const graphemes = [...segmenter.segment(trimmed)];
+    if (graphemes.length !== 1) return false;
+
+    const emojiRegex = /^(\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3)/u;
+    return emojiRegex.test(trimmed);
+}
+
 // 라우터 설정
 router.route('/reg')
 .get((req,res) => {
@@ -35,7 +51,7 @@ router.route('/reg')
 
      // 사용자 추가
      try {
-        let sql = 'INSERT INTO user VALUES(?, password(?), ?, ?, now())';
+        let sql = 'INSERT INTO user (userid, passwd, name, email, reg_date) VALUES(?, password(?), ?, ?, now())';
         let [results] = await dbConn.query(sql, [userid, passwd, name, email]);
         console.log('사용자 등록 성공:', userid);
         return res.render('register_res', {error: false, name: name});
@@ -72,6 +88,7 @@ router.route('/login')
         // 세션에 사용자 정보 저장
         req.session.userid = rows[0].userid;
         req.session.name = name;
+        req.session.profileEmoji = rows[0].profile_emoji || '';
         return res.redirect('/board/list');
      } catch(err) {
         console.error('select 쿼리 실행 오류 발생:', err);
@@ -79,6 +96,70 @@ router.route('/login')
      }    
 
 
+});
+
+router.route('/settings')
+.get(async (req, res) => {
+    if (!req.session.userid) {
+        return res.redirect('/users/login');
+    }
+
+    let dbConn = require('../db/dbConnect');
+    try {
+        let [rows] = await dbConn.query(
+            'SELECT userid, name, email, profile_emoji FROM user WHERE userid = ?',
+            [req.session.userid]
+        );
+        if (rows.length === 0) {
+            return res.redirect('/users/login');
+        }
+        req.session.profileEmoji = rows[0].profile_emoji || '';
+        res.locals.loginUser.profileEmoji = req.session.profileEmoji;
+        return res.render('settings', {
+            user: rows[0],
+            msg: req.query.saved ? '프로필 설정이 저장되었습니다.' : '',
+            error: ''
+        });
+    } catch (err) {
+        console.error('유저 설정 조회 오류:', err);
+        return res.status(500).send('설정을 불러오는 중 오류가 발생했습니다.');
+    }
+})
+.post(async (req, res) => {
+    if (!req.session.userid) {
+        return res.redirect('/users/login');
+    }
+
+    const rawEmoji = typeof req.body?.profile_emoji === 'string' ? req.body.profile_emoji.trim() : '';
+    let dbConn = require('../db/dbConnect');
+
+    if (!isValidSingleEmoji(rawEmoji)) {
+        try {
+            let [rows] = await dbConn.query(
+                'SELECT userid, name, email, profile_emoji FROM user WHERE userid = ?',
+                [req.session.userid]
+            );
+            return res.status(400).render('settings', {
+                user: rows[0] || { userid: req.session.userid, name: req.session.name, email: '', profile_emoji: '' },
+                msg: '',
+                error: '프로필 사진은 이모지 1개만 입력할 수 있습니다. (초기화하려면 비워두세요)'
+            });
+        } catch (err) {
+            return res.status(400).send('프로필 사진은 이모지 1개만 입력할 수 있습니다.');
+        }
+    }
+
+    try {
+        await dbConn.query(
+            'UPDATE user SET profile_emoji = ? WHERE userid = ?',
+            [rawEmoji, req.session.userid]
+        );
+        req.session.profileEmoji = rawEmoji;
+        return res.redirect('/users/settings?saved=1');
+    } catch (err) {
+        console.error('프로필 이모지 저장 오류:', err);
+        return res.status(500).send('설정 저장 중 오류가 발생했습니다.');
+    }
 });
 
 router.route('/logout')

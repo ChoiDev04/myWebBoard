@@ -18,7 +18,14 @@
             </div>
             <div class="nav-right">
                 <% if (typeof loginUser !== 'undefined' && loginUser) { %>
-                    <span class="nav-user"><i class="fa-solid fa-user"></i><%= loginUser.name %></span>
+                    <a href="/users/settings" class="nav-user" title="유저 설정">
+                        <% if (loginUser.profileEmoji) { %>
+                            <span class="profile-emoji"><%= loginUser.profileEmoji %></span>
+                        <% } else { %>
+                            <i class="fa-solid fa-user"></i>
+                        <% } %>
+                        <span><%= loginUser.name %></span>
+                    </a>
                     <form action="/users/logout" method="post" class="nav-logout-form">
                         <button type="submit" class="nav-link nav-logout-btn"><i class="fa-solid fa-right-from-bracket"></i>로그아웃</button>
                     </form>
@@ -31,10 +38,10 @@
         <article class="board-box">
             <div class="article-head">
                 <h1 class="article-title">
-                    <span id="popular-star" class="popular-star" title="인기글" <%= row.isPopular ? '' : 'hidden' %>>⭐</span><%= row.title %>
+                    <i id="popular-star" class="fa-solid fa-star popular-star" title="인기글" <%= row.isPopular ? '' : 'hidden' %>></i><%= row.title %>
                 </h1>
                 <div class="article-meta">
-                    <span class="meta-author"><%= row.authorName %><% if (row.authorIp) { %><span class="author-ip">(<%= row.authorIp %>)</span><% } %></span>
+                    <span class="meta-author"><% if (row.authorEmoji) { %><span class="profile-emoji"><%= row.authorEmoji %></span><% } else { %><i class="fa-solid fa-user profile-icon"></i><% } %><%= row.authorName %><% if (row.authorIp) { %><span class="author-ip">(<%= row.authorIp %>)</span><% } %></span>
                     <div class="meta-right">
                         <span>조회 <%= row.hit %></span>
                         <span>추천 <span id="meta-vote-score"><%= row.voteScore %></span></span>

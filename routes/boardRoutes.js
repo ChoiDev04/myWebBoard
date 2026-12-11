@@ -34,9 +34,10 @@ function formatShortIp(ip) {
    return ip;
 }
 
-// 작성자 표시용 이름 및 중복 시 IP 세팅
+// 작성자 표시용 이름, 프로필 이모지 및 중복 시 IP 세팅
 function attachAuthorInfo(row) {
    row.authorName = row.author_name || row.userid;
+   row.authorEmoji = row.author_emoji || '';
    const shortIp = formatShortIp(row.reg_ip);
    row.authorIp = Number(row.name_cnt) > 1 && shortIp ? shortIp : '';
    return row;
@@ -170,10 +171,11 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
          return res.status(400).send('게시판 목록 조회 오류');
       }
 
-      // 해당 페이지 글 목록 불러오기 (작성자 이름 + 동명이인 수 + 추천/비추천 수 조회)
+      // 해당 페이지 글 목록 불러오기 (작성자 이름 + 프로필 이모지 + 동명이인 수 + 추천/비추천 수 조회)
       try {
          let sql = `SELECT b.idx, b.userid, b.title, b.reg_date, b.hit, b.reg_ip,
                            u.name AS author_name,
+                           u.profile_emoji AS author_emoji,
                            (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt,
                            COALESCE(v.up_count, 0) AS up_count,
                            COALESCE(v.down_count, 0) AS down_count
@@ -237,8 +239,9 @@ router.route('/view/:idx')
       }
 
       try {
-         // 해당 글 불러오기 (작성자 이름 + 동명이인 수 + 추천/비추천 수 조회)
+         // 해당 글 불러오기 (작성자 이름 + 프로필 이모지 + 동명이인 수 + 추천/비추천 수 조회)
          let sql = `SELECT b.*, u.name AS author_name,
+                           u.profile_emoji AS author_emoji,
                            (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt,
                            (SELECT COUNT(*) FROM board_vote v WHERE v.board_idx = b.idx AND v.vote_type = 'up') AS up_count,
                            (SELECT COUNT(*) FROM board_vote v WHERE v.board_idx = b.idx AND v.vote_type = 'down') AS down_count

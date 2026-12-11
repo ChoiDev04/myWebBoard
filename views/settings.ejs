@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유저 설정 - SoyMilk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="top-nav">
+        <div class="nav-inner">
+            <div class="nav-left">
+                <a href="/" class="brand"><span class="brand-emoji" aria-hidden="true">🥛</span>SoyMilk</a>
+            </div>
+            <div class="nav-right">
+                <% if (typeof loginUser !== 'undefined' && loginUser) { %>
+                    <a href="/users/settings" class="nav-user" title="유저 설정">
+                        <% if (loginUser.profileEmoji) { %>
+                            <span class="profile-emoji"><%= loginUser.profileEmoji %></span>
+                        <% } else { %>
+                            <i class="fa-solid fa-user"></i>
+                        <% } %>
+                        <span><%= loginUser.name %></span>
+                    </a>
+                    <form action="/users/logout" method="post" class="nav-logout-form">
+                        <button type="submit" class="nav-link nav-logout-btn"><i class="fa-solid fa-right-from-bracket"></i>로그아웃</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </header>
+
+    <main class="settings-container">
+        <section class="board-box">
+            <div class="board-head">
+                <div>
+                    <h1 class="board-title">유저 설정</h1>
+                    <p class="board-desc">프로필 이모지를 설정합니다.</p>
+                </div>
+            </div>
+
+            <div class="form-body">
+                <% if (msg) { %>
+                    <div class="settings-alert success"><%= msg %></div>
+                <% } %>
+                <% if (error) { %>
+                    <div class="settings-alert error"><%= error %></div>
+                <% } %>
+
+                <div class="profile-preview">
+                    <div class="preview-avatar" id="preview-avatar">
+                        <% if (user.profile_emoji) { %>
+                            <%= user.profile_emoji %>
+                        <% } else { %>
+                            <i class="fa-solid fa-user"></i>
+                        <% } %>
+                    </div>
+                    <div>
+                        <div class="preview-name"><%= user.name %></div>
+                        <div class="preview-sub">@<%= user.userid %> · <%= user.email %></div>
+                    </div>
+                </div>
+
+                <form name="settings" action="/users/settings" method="post">
+                    <div class="form-group">
+                        <label class="form-label" for="profile_emoji">프로필 이모지 <span class="label-hint">(이모지 1개, 비우면 기본 아이콘)</span></label>
+                        <div class="emoji-input-row">
+                            <input type="text" id="profile_emoji" name="profile_emoji" class="form-input" value="<%= user.profile_emoji %>" placeholder="원하는 이모지 1개 입력 (예: 🥛, 🐶, 🔥)">
+                            <button type="button" id="btn-random-emoji" class="btn"><i class="fa-solid fa-dice"></i>랜덤</button>
+                            <button type="button" id="btn-clear-emoji" class="btn"><i class="fa-solid fa-rotate-left"></i>초기화</button>
+                        </div>
+                        <p class="form-help">Windows에서는 Win + . (마침표) 키로 원하는 이모지를 바로 입력할 수 있습니다.</p>
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="/board/list" class="btn"><i class="fa-solid fa-list"></i>게시판으로</a>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i>저장</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const emojiInput = document.getElementById('profile_emoji');
+        const previewAvatar = document.getElementById('preview-avatar');
+        const randomBtn = document.getElementById('btn-random-emoji');
+        const clearBtn = document.getElementById('btn-clear-emoji');
+        const settingsForm = document.forms['settings'];
+
+        // 유니코드 이모지 블록에서 사용 가능한 모든 단일 이모지 목록 생성
+        let allEmojis = null;
+        function getAllEmojis() {
+            if (allEmojis) return allEmojis;
+            const ranges = [
+                [0x1F300, 0x1F5FF],
+                [0x1F600, 0x1F64F],
+                [0x1F680, 0x1F6FF],
+                [0x1F900, 0x1F9FF],
+                [0x1FA70, 0x1FADA],
+                [0x2600, 0x26FF],
+                [0x2700, 0x27BF]
+            ];
+            const emojiPres = /^\p{Emoji_Presentation}$/u;
+            const skinTone = /^[\u{1F3FB}-\u{1F3FF}]$/u;
+            const list = [];
+            for (const [start, end] of ranges) {
+                for (let cp = start; cp <= end; cp++) {
+                    const ch = String.fromCodePoint(cp);
+                    if (emojiPres.test(ch) && !skinTone.test(ch)) {
+                        list.push(ch);
+                    }
+                }
+            }
+            allEmojis = list;
+            return list;
+        }
+
+        function isValidEmoji(str) {
+            const trimmed = str.trim();
+            if (!trimmed) return true;
+            if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+                const seg = new Intl.Segmenter('ko', { granularity: 'grapheme' });
+                if ([...seg.segment(trimmed)].length !== 1) return false;
+            }
+            return /^(\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3)/u.test(trimmed);
+        }
+
+        function updatePreview() {
+            const val = emojiInput.value.trim();
+            if (!val) {
+                emojiInput.classList.remove('input-invalid');
+                previewAvatar.innerHTML = '<i class="fa-solid fa-user"></i>';
+                return;
+            }
+            if (isValidEmoji(val)) {
+                emojiInput.classList.remove('input-invalid');
+                previewAvatar.textContent = val;
+            } else {
+                emojiInput.classList.add('input-invalid');
+            }
+        }
+
+        emojiInput.addEventListener('input', updatePreview);
+
+        randomBtn.addEventListener('click', () => {
+            const list = getAllEmojis();
+            if (list.length > 0) {
+                emojiInput.value = list[Math.floor(Math.random() * list.length)];
+                updatePreview();
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            emojiInput.value = '';
+            updatePreview();
+        });
+
+        settingsForm.addEventListener('submit', (e) => {
+            if (!isValidEmoji(emojiInput.value)) {
+                e.preventDefault();
+                emojiInput.classList.add('input-invalid');
+                alert('프로필 사진은 이모지 1개만 입력할 수 있습니다.');
+                emojiInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -40,7 +40,8 @@ app.use(session({
 app.use((req, res, next) => {
     res.locals.loginUser = req.session.userid ? {
         userid: req.session.userid,
-        name: req.session.name || req.session.userid
+        name: req.session.name || req.session.userid,
+        profileEmoji: req.session.profileEmoji || ''
     } : null;
     next();
 });

@@ -20,7 +20,14 @@
             </div>
             <div class="nav-right">
                 <% if (typeof loginUser !== 'undefined' && loginUser) { %>
-                    <span class="nav-user"><i class="fa-solid fa-user"></i><%= loginUser.name %></span>
+                    <a href="/users/settings" class="nav-user" title="유저 설정">
+                        <% if (loginUser.profileEmoji) { %>
+                            <span class="profile-emoji"><%= loginUser.profileEmoji %></span>
+                        <% } else { %>
+                            <i class="fa-solid fa-user"></i>
+                        <% } %>
+                        <span><%= loginUser.name %></span>
+                    </a>
                     <form action="/users/logout" method="post" class="nav-logout-form">
                         <button type="submit" class="nav-link nav-logout-btn"><i class="fa-solid fa-right-from-bracket"></i>로그아웃</button>
                     </form>
@@ -71,11 +78,11 @@
                                     </td>
                                     <td class="col-title">
                                         <a href="/board/view/<%= row.idx %>?page=<%= page %><%= viewExtraQuery %>">
-                                            <% if (row.isPopular) { %><span class="popular-star" title="인기글">⭐</span><% } %><%= row.title %>
+                                            <% if (row.isPopular) { %><i class="fa-solid fa-star popular-star" title="인기글"></i><% } %><%= row.title %>
                                         </a>
                                     </td>
                                     <td class="col-author">
-                                        <%= row.authorName %><% if (row.authorIp) { %><span class="author-ip">(<%= row.authorIp %>)</span><% } %>
+                                        <span class="author-wrap"><% if (row.authorEmoji) { %><span class="profile-emoji"><%= row.authorEmoji %></span><% } else { %><i class="fa-solid fa-user profile-icon"></i><% } %><%= row.authorName %><% if (row.authorIp) { %><span class="author-ip">(<%= row.authorIp %>)</span><% } %></span>
                                     </td>
                                     <td class="col-date">
                                         <%= row.reg_date %>
