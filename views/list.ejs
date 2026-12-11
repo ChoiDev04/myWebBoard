@@ -16,7 +16,7 @@
     <header class="top-nav">
         <div class="nav-inner">
             <div class="nav-left">
-                <a href="/" class="brand">SoyMilk</a>
+                <a href="/" class="brand"><span class="brand-emoji" aria-hidden="true">🥛</span>SoyMilk</a>
             </div>
             <div class="nav-right">
             </div>
@@ -49,9 +49,13 @@
                     </tr>
                 </thead>
                 <tbody>
+                    <%
+                        let searchQuery = q ? `?type=${encodeURIComponent(type)}&q=${encodeURIComponent(q)}` : '';
+                        let viewSearchQuery = q ? `&type=${encodeURIComponent(type)}&q=${encodeURIComponent(q)}` : '';
+                    %>
                     <% if (rows.length===0) { %>
                         <tr class="empty-row">
-                            <td colspan="5">등록된 게시글이 없습니다.</td>
+                            <td colspan="5"><%= q ? '검색 결과가 없습니다.' : '등록된 게시글이 없습니다.' %></td>
                         </tr>
                         <% } %>
                             <% for (let i=0; i < rows.length; i++) { let row=rows[i]; %>
@@ -60,7 +64,7 @@
                                         <%= row.idx %>
                                     </td>
                                     <td class="col-title">
-                                        <a href="/board/view/<%= row.idx %>?page=<%= page %>">
+                                        <a href="/board/view/<%= row.idx %>?page=<%= page %><%= viewSearchQuery %>">
                                             <%= row.title %>
                                         </a>
                                     </td>
@@ -87,28 +91,48 @@
             %>
             <div class="board-footer">
                 <div class="board-actions">
+                    <% if (q) { %>
+                        <div class="search-status">
+                            <span>"<strong><%= q %></strong>" 검색 결과 <strong><%= totalCount %></strong>건</span>
+                            <a href="/board/list" class="btn btn-sm">초기화</a>
+                        </div>
+                    <% } else { %>
+                        <div></div>
+                    <% } %>
                     <div class="btn-group">
                         <a href="/board/write" class="btn"><i class="fa-solid fa-pen"></i>글쓰기</a>
                     </div>
                 </div>
 
+                <div class="search-row">
+                    <form action="/board/list" method="get" class="search-form">
+                        <select name="type" class="search-select" aria-label="검색 대상">
+                            <option value="all" <%= type === 'all' ? 'selected' : '' %>>제목+내용</option>
+                            <option value="title" <%= type === 'title' ? 'selected' : '' %>>제목</option>
+                            <option value="content" <%= type === 'content' ? 'selected' : '' %>>내용</option>
+                        </select>
+                        <input type="text" name="q" class="search-input" value="<%= q %>" placeholder="검색어 입력">
+                        <button type="submit" class="btn search-btn"><i class="fa-solid fa-magnifying-glass"></i>검색</button>
+                    </form>
+                </div>
+
                 <nav class="pagination" aria-label="페이지 이동">
                     <% if (startPage > 0) { %>
-                        <a href="/board/list/0" class="page-item" title="첫 페이지">&laquo;</a>
-                        <a href="/board/list/<%= startPage - 1 %>" class="page-item" title="이전 10페이지">&lsaquo;</a>
+                        <a href="/board/list/0<%= searchQuery %>" class="page-item" title="첫 페이지">&laquo;</a>
+                        <a href="/board/list/<%= startPage - 1 %><%= searchQuery %>" class="page-item" title="이전 10페이지">&lsaquo;</a>
                     <% } %>
 
                     <% for (let p = startPage; p <= endPage; p++) { %>
                         <% if (p === currentPage) { %>
                             <span class="page-item active"><%= p + 1 %></span>
                         <% } else { %>
-                            <a href="/board/list/<%= p %>" class="page-item"><%= p + 1 %></a>
+                            <a href="/board/list/<%= p %><%= searchQuery %>" class="page-item"><%= p + 1 %></a>
                         <% } %>
                     <% } %>
 
                     <% if (endPage < safeTotalPage - 1) { %>
-                        <a href="/board/list/<%= endPage + 1 %>" class="page-item" title="다음 10페이지">&rsaquo;</a>
-                        <a href="/board/list/<%= safeTotalPage - 1 %>" class="page-item" title="마지막 페이지">&raquo;</a>
+                        <a href="/board/list/<%= endPage + 1 %><%= searchQuery %>" class="page-item" title="다음 10페이지">&rsaquo;</a>
+                        <a href="/board/list/<%= safeTotalPage - 1 %><%= searchQuery %>" class="page-item" title="마지막 페이지">&raquo;</a>
                     <% } %>
                 </nav>
             </div>

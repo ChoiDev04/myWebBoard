@@ -9,7 +9,7 @@ router.route('/reg')
 })
 .post(async(req,res) => {
      // post data 가져오기
-     const {userid, passwd, name, email} = req.body;
+     const {userid, passwd, name, email} = req.body || {};
      if ( !userid || !passwd || !name || !email ) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
      }
@@ -18,8 +18,8 @@ router.route('/reg')
      let dbConn = require('../db/dbConnect');
      // 사용자 존재 여부 조회
      try {
-        let sql = `SELECT * FROM user WHERE userid='${userid}'`;
-        let [rows] = await dbConn.query(sql);
+        let sql = 'SELECT * FROM user WHERE userid = ?';
+        let [rows] = await dbConn.query(sql, [userid]);
         
         if( rows.length > 0 ) {
             console.error('중복 아이디');
@@ -32,9 +32,9 @@ router.route('/reg')
 
      // 사용자 추가
      try {
-        let sql = `insert into user values('${userid}', password('${passwd}'), '${name}', '${email}', now())`;
-        let [results] = await dbConn.query(sql);
-        console.log('사용자 등록 성공', res);
+        let sql = 'INSERT INTO user VALUES(?, password(?), ?, ?, now())';
+        let [results] = await dbConn.query(sql, [userid, passwd, name, email]);
+        console.log('사용자 등록 성공:', userid);
         return res.render('register_res', {error: false, name: name});
      } catch(err) {
         console.error('쿼리 실행 오류:', err);
@@ -48,7 +48,7 @@ router.route('/login')
 })
 .post(async(req,res)=>{
      // post data 가져오기
-     const {userid, passwd} = req.body;
+     const {userid, passwd} = req.body || {};
      if ( !userid || !passwd ) {
         return res.status(400).send('필수값이 입력되지 않았습니다.');
      }
@@ -57,8 +57,8 @@ router.route('/login')
      let dbConn = require('../db/dbConnect');
      // 사용자 존재 여부 조회
      try {
-        let sql = `SELECT * FROM user WHERE userid='${userid}' AND passwd=password('${passwd}')`;
-        let [rows] = await dbConn.query(sql);
+        let sql = 'SELECT * FROM user WHERE userid = ? AND passwd = password(?)';
+        let [rows] = await dbConn.query(sql, [userid, passwd]);
         
         if( rows.length == 0 ) {
             console.error('로그인 실패');
@@ -67,7 +67,7 @@ router.route('/login')
         // 로그인 성공
         let name = rows[0].name;
         // 세션에 사용자 정보 저장
-        req.session.userid = userid;
+        req.session.userid = rows[0].userid;
         req.session.name = name;
         return res.redirect('/board/list');
      } catch(err) {

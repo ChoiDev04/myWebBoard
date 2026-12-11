@@ -79,11 +79,19 @@ a {
 }
 
 .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-family: 'Samyukdae', 'Noto Sans KR', sans-serif;
     font-size: 20px;
     font-weight: 400;
     color: #ffffff;
     letter-spacing: 0.2px;
+}
+
+.brand-emoji {
+    font-size: 19px;
+    line-height: 1;
 }
 
 .nav-link {
@@ -314,8 +322,75 @@ a {
 .board-actions {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 8px;
+}
+
+.search-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-sub);
+}
+
+.search-status strong {
+    color: #ffffff;
+}
+
+.btn-sm {
+    padding: 3px 9px;
+    font-size: 12px;
+}
+
+/* 하단 검색 바 */
+.search-row {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.search-form {
+    display: inline-flex;
+    align-items: stretch;
+}
+
+.search-select {
+    height: 34px;
+    padding: 0 10px;
+    background-color: var(--bg-input);
+    border: 1px solid #3c3c3c;
+    border-top-left-radius: 2px;
+    border-bottom-left-radius: 2px;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.search-input {
+    height: 34px;
+    width: 220px;
+    padding: 0 10px;
+    background-color: var(--bg-input);
+    border: 1px solid #3c3c3c;
+    border-left: none;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.search-select:focus,
+.search-input:focus {
+    outline: none;
+    border-color: #6a6a6a;
+}
+
+.search-btn {
+    height: 34px;
+    border-left: none;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
 }
 
 .pagination {
@@ -602,5 +677,19 @@ a.page-item:hover {
 
     .board-table .col-hit {
         width: 52px;
+    }
+
+    .search-row {
+        justify-content: stretch;
+    }
+
+    .search-form {
+        width: 100%;
+    }
+
+    .search-input {
+        flex: 1;
+        width: auto;
+        min-width: 0;
     }
 }

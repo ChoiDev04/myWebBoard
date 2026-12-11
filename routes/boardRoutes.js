@@ -47,6 +47,28 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
    .get(async (req, res) => {
       let rawPage = Array.isArray(req.params.page) ? req.params.page[0] : req.params.page;
       let page = Number(rawPage) || 0; // page가 없으면 0
+
+      // 검색 조건 (제목+내용 / 제목 / 내용)
+      const allowedTypes = ['all', 'title', 'content'];
+      const type = allowedTypes.includes(req.query.type) ? req.query.type : 'all';
+      const keyword = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+      let whereSql = '';
+      let whereParams = [];
+      if (keyword) {
+         const likeKeyword = `%${keyword}%`;
+         if (type === 'title') {
+            whereSql = ' WHERE title LIKE ?';
+            whereParams = [likeKeyword];
+         } else if (type === 'content') {
+            whereSql = ' WHERE content LIKE ?';
+            whereParams = [likeKeyword];
+         } else {
+            whereSql = ' WHERE title LIKE ? OR content LIKE ?';
+            whereParams = [likeKeyword, likeKeyword];
+         }
+      }
+
       // db 연결
       let dbConn = require('../db/dbConnect');
       // 전체 글의 수 확인
@@ -55,8 +77,8 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
       let totalPage = 0; // 전체 페이지 수
       let offset = 0; // 페이지의 첫 글의 위치
       try {
-         let sql = 'SELECT COUNT(*) AS cnt FROM board'; // 전체 레코드 수 조회
-         let [results] = await dbConn.query(sql);
+         let sql = `SELECT COUNT(*) AS cnt FROM board${whereSql}`; // 전체(또는 검색된) 레코드 수 조회
+         let [results] = await dbConn.query(sql, whereParams);
          totalCount = results[0].cnt;
          totalPage = Math.ceil(totalCount / pageCount);
          if (totalPage === 0) {
@@ -73,9 +95,16 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
 
       // 해당 페이지 글 목록 불러오기
       try {
-         let sql = 'SELECT idx, userid, title, reg_date, hit FROM board ORDER BY idx DESC LIMIT ?, ?';
-         let [rows] = await dbConn.query(sql, [offset, pageCount]);
-         return res.render('list', { rows: rows, page: page, totalPage: totalPage });
+         let sql = `SELECT idx, userid, title, reg_date, hit FROM board${whereSql} ORDER BY idx DESC LIMIT ?, ?`;
+         let [rows] = await dbConn.query(sql, [...whereParams, offset, pageCount]);
+         return res.render('list', {
+            rows: rows,
+            page: page,
+            totalPage: totalPage,
+            totalCount: totalCount,
+            type: type,
+            q: keyword
+         });
       } catch (err) {
          console.error(`${page} 페이지 글목록 조회 오류:`, err);
          return res.status(400).send('게시판 목록 조회 오류');
@@ -92,6 +121,15 @@ router.route('/view/:idx')
 
       let page = Number(req.query.page) || 0;
       if (page < 0) page = 0;
+
+      const allowedTypes = ['all', 'title', 'content'];
+      const type = allowedTypes.includes(req.query.type) ? req.query.type : 'all';
+      const keyword = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+      let backUrl = page > 0 ? `/board/list/${page}` : '/board/list';
+      if (keyword) {
+         backUrl += `?type=${encodeURIComponent(type)}&q=${encodeURIComponent(keyword)}`;
+      }
 
       // db 연결
       let dbConn = require('../db/dbConnect');
@@ -118,7 +156,7 @@ router.route('/view/:idx')
          //개행처리
          rows[0].content = nl2br(rows[0].content);
 
-         return res.render('view', { row: rows[0], page: page, isAuthor: isAuthor });
+         return res.render('view', { row: rows[0], page: page, isAuthor: isAuthor, backUrl: backUrl });
       } catch (err) {
          console.error(`${idx} 번호글 조회 오류:`, err);
          return res.status(400).send('글 조회 오류');
