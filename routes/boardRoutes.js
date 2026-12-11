@@ -42,6 +42,36 @@ function attachAuthorInfo(row) {
    return row;
 }
 
+// 추천/비추천 점수 및 인기글 여부 세팅
+const POPULAR_THRESHOLD = 5;
+function attachVoteInfo(row) {
+   row.upCount = Number(row.up_count || 0);
+   row.downCount = Number(row.down_count || 0);
+   row.voteScore = row.upCount - row.downCount;
+   row.isPopular = row.voteScore >= POPULAR_THRESHOLD;
+   return row;
+}
+
+// 추천/비추천 테이블 자동 생성 (최초 1회)
+let voteTablePromise = null;
+function ensureVoteTable(dbConn) {
+   if (!voteTablePromise) {
+      voteTablePromise = dbConn.query(`
+         CREATE TABLE IF NOT EXISTS board_vote (
+            board_idx INT NOT NULL,
+            userid VARCHAR(20) NOT NULL,
+            vote_type VARCHAR(10) NOT NULL,
+            reg_date DATETIME NOT NULL,
+            PRIMARY KEY (board_idx, userid, vote_type)
+         )
+      `).catch((err) => {
+         voteTablePromise = null;
+         throw err;
+      });
+   }
+   return voteTablePromise;
+}
+
 // 라우터 설정
 router.route('/write')
    .get((req, res) => {
@@ -127,16 +157,19 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
          return res.status(400).send('게시판 목록 조회 오류');
       }
 
-      // 해당 페이지 글 목록 불러오기 (작성자 이름 + 동명이인 수 조회)
+      // 해당 페이지 글 목록 불러오기 (작성자 이름 + 동명이인 수 + 추천/비추천 수 조회)
       try {
+         await ensureVoteTable(dbConn);
          let sql = `SELECT b.idx, b.userid, b.title, b.reg_date, b.hit, b.reg_ip,
                            u.name AS author_name,
-                           (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt
+                           (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt,
+                           (SELECT COUNT(*) FROM board_vote v WHERE v.board_idx = b.idx AND v.vote_type = 'up') AS up_count,
+                           (SELECT COUNT(*) FROM board_vote v WHERE v.board_idx = b.idx AND v.vote_type = 'down') AS down_count
                     FROM board b
                     LEFT JOIN user u ON b.userid = u.userid${whereSql}
                     ORDER BY b.idx DESC LIMIT ?, ?`;
          let [rows] = await dbConn.query(sql, [...whereParams, offset, pageCount]);
-         rows = rows.map(attachAuthorInfo);
+         rows = rows.map((row) => attachVoteInfo(attachAuthorInfo(row)));
          return res.render('list', {
             rows: rows,
             page: page,
@@ -180,9 +213,12 @@ router.route('/view/:idx')
       }
 
       try {
-         // 해당 글 불러오기 (작성자 이름 + 동명이인 수 조회)
+         await ensureVoteTable(dbConn);
+         // 해당 글 불러오기 (작성자 이름 + 동명이인 수 + 추천/비추천 수 조회)
          let sql = `SELECT b.*, u.name AS author_name,
-                           (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt
+                           (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt,
+                           (SELECT COUNT(*) FROM board_vote v WHERE v.board_idx = b.idx AND v.vote_type = 'up') AS up_count,
+                           (SELECT COUNT(*) FROM board_vote v WHERE v.board_idx = b.idx AND v.vote_type = 'down') AS down_count
                     FROM board b
                     LEFT JOIN user u ON b.userid = u.userid
                     WHERE b.idx = ?`;
@@ -197,14 +233,101 @@ router.route('/view/:idx')
             rows[0].hit = Number(rows[0].hit || 0) + 1;
          }
 
+         // 현재 사용자의 추천/비추천 여부 확인
+         let [myVotes] = await dbConn.query(
+            'SELECT vote_type FROM board_vote WHERE board_idx = ? AND userid = ?',
+            [idx, req.session.userid]
+         );
+         const votedUp = myVotes.some((v) => v.vote_type === 'up');
+         const votedDown = myVotes.some((v) => v.vote_type === 'down');
+
          //개행처리
          rows[0].content = nl2br(rows[0].content);
-         attachAuthorInfo(rows[0]);
+         attachVoteInfo(attachAuthorInfo(rows[0]));
 
-         return res.render('view', { row: rows[0], page: page, isAuthor: isAuthor, backUrl: backUrl });
+         return res.render('view', {
+            row: rows[0],
+            page: page,
+            isAuthor: isAuthor,
+            backUrl: backUrl,
+            votedUp: votedUp,
+            votedDown: votedDown
+         });
       } catch (err) {
          console.error(`${idx} 번호글 조회 오류:`, err);
          return res.status(400).send('글 조회 오류');
+      }
+   });
+
+// 추천 / 비추천 토글 (한 유저당 추천 1회, 비추천 1회 각각 가능 및 취소 가능)
+router.route('/vote/:idx')
+   .post(async (req, res) => {
+      let idx = Number(req.params.idx);
+      if (Number.isNaN(idx)) return res.status(400).json({ error: '잘못된 글 번호입니다.' });
+
+      const voteType = req.body?.type;
+      if (voteType !== 'up' && voteType !== 'down') {
+         return res.status(400).json({ error: '잘못된 요청입니다.' });
+      }
+
+      const userid = req.session.userid;
+      let dbConn = require('../db/dbConnect');
+
+      try {
+         await ensureVoteTable(dbConn);
+
+         // 게시글 존재 여부 확인
+         let [postRows] = await dbConn.query('SELECT idx FROM board WHERE idx = ?', [idx]);
+         if (postRows.length === 0) {
+            return res.status(404).json({ error: '글이 존재하지 않습니다.' });
+         }
+
+         // 이미 해당 타입으로 눌렀는지 확인 후 토글
+         let [existing] = await dbConn.query(
+            'SELECT vote_type FROM board_vote WHERE board_idx = ? AND userid = ? AND vote_type = ?',
+            [idx, userid, voteType]
+         );
+
+         if (existing.length > 0) {
+            await dbConn.query(
+               'DELETE FROM board_vote WHERE board_idx = ? AND userid = ? AND vote_type = ?',
+               [idx, userid, voteType]
+            );
+         } else {
+            await dbConn.query(
+               'INSERT INTO board_vote (board_idx, userid, vote_type, reg_date) VALUES (?, ?, ?, now())',
+               [idx, userid, voteType]
+            );
+         }
+
+         // 최신 집계 및 내 투표 상태 반환
+         let [countRows] = await dbConn.query(
+            `SELECT
+                SUM(CASE WHEN vote_type = 'up' THEN 1 ELSE 0 END) AS up_count,
+                SUM(CASE WHEN vote_type = 'down' THEN 1 ELSE 0 END) AS down_count
+             FROM board_vote WHERE board_idx = ?`,
+            [idx]
+         );
+         let [myVotes] = await dbConn.query(
+            'SELECT vote_type FROM board_vote WHERE board_idx = ? AND userid = ?',
+            [idx, userid]
+         );
+
+         const upCount = Number(countRows[0].up_count || 0);
+         const downCount = Number(countRows[0].down_count || 0);
+         const voteScore = upCount - downCount;
+
+         return res.json({
+            upCount: upCount,
+            downCount: downCount,
+            voteScore: voteScore,
+            isPopular: voteScore >= POPULAR_THRESHOLD,
+            votedUp: myVotes.some((v) => v.vote_type === 'up'),
+            votedDown: myVotes.some((v) => v.vote_type === 'down')
+         });
+      } catch (err) {
+         console.error(`${idx} 번호글 추천 처리 오류:`, err);
+         return res.status(500).json({ error: '추천 처리 중 오류가 발생했습니다.' });
       }
    });
 
@@ -317,7 +440,10 @@ router.route('/del/:idx')
             return res.status(403).render('del_res', { error: true, msg: '작성자만 삭제할 수 있습니다.' });
          }
 
-         // 글 삭제 쿼리
+         // 연관 추천 기록 및 글 삭제
+         await ensureVoteTable(dbConn);
+         await dbConn.query('DELETE FROM board_vote WHERE board_idx = ?', [idx]);
+
          let sql = 'DELETE FROM board WHERE idx = ? AND userid = ?';
          await dbConn.query(sql, [idx, req.session.userid]);
 

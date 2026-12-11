@@ -30,11 +30,14 @@
     <main class="container">
         <article class="board-box">
             <div class="article-head">
-                <h1 class="article-title"><%= row.title %></h1>
+                <h1 class="article-title">
+                    <span id="popular-star" class="popular-star" title="인기글" <%= row.isPopular ? '' : 'hidden' %>>⭐</span><%= row.title %>
+                </h1>
                 <div class="article-meta">
                     <span class="meta-author"><%= row.authorName %><% if (row.authorIp) { %><span class="author-ip">(<%= row.authorIp %>)</span><% } %></span>
                     <div class="meta-right">
                         <span>조회 <%= row.hit %></span>
+                        <span>추천 <span id="meta-vote-score"><%= row.voteScore %></span></span>
                         <span>작성일 <%= row.reg_date %></span>
                     </div>
                 </div>
@@ -43,6 +46,17 @@
             <div class="article-body">
                 <!-- html 출력 %= %- 사용 -->
                 <%- row.content %>
+            </div>
+
+            <div class="vote-box">
+                <button type="button" id="btn-vote-up" class="vote-btn vote-btn-up <%= votedUp ? 'voted' : '' %>" data-type="up">
+                    <span class="vote-label"><i class="fa-solid fa-thumbs-up"></i>추천!</span>
+                    <span class="vote-count" id="vote-up-count"><%= row.upCount %></span>
+                </button>
+                <button type="button" id="btn-vote-down" class="vote-btn vote-btn-down <%= votedDown ? 'voted' : '' %>" data-type="down">
+                    <span class="vote-label"><i class="fa-solid fa-thumbs-down"></i>비추!</span>
+                    <span class="vote-count" id="vote-down-count"><%= row.downCount %></span>
+                </button>
             </div>
 
             <div class="article-actions">
@@ -59,5 +73,42 @@
             </div>
         </article>
     </main>
+
+    <script>
+        const boardIdx = '<%= row.idx %>';
+        const btnUp = document.getElementById('btn-vote-up');
+        const btnDown = document.getElementById('btn-vote-down');
+        const upCountEl = document.getElementById('vote-up-count');
+        const downCountEl = document.getElementById('vote-down-count');
+        const metaScoreEl = document.getElementById('meta-vote-score');
+        const starEl = document.getElementById('popular-star');
+
+        async function toggleVote(type) {
+            try {
+                const res = await fetch(`/board/vote/${boardIdx}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type })
+                });
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    alert(errData.error || '추천 처리에 실패했습니다.');
+                    return;
+                }
+                const data = await res.json();
+                upCountEl.textContent = data.upCount;
+                downCountEl.textContent = data.downCount;
+                metaScoreEl.textContent = data.voteScore;
+                btnUp.classList.toggle('voted', data.votedUp);
+                btnDown.classList.toggle('voted', data.votedDown);
+                starEl.hidden = !data.isPopular;
+            } catch (err) {
+                alert('서버와 통신 중 오류가 발생했습니다.');
+            }
+        }
+
+        btnUp.addEventListener('click', () => toggleVote('up'));
+        btnDown.addEventListener('click', () => toggleVote('down'));
+    </script>
 </body>
 </html>

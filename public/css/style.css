@@ -345,6 +345,29 @@ a {
     color: var(--text-muted);
 }
 
+.board-table .col-vote {
+    width: 60px;
+    color: var(--text-muted);
+}
+
+.board-table .col-vote.vote-pos {
+    color: var(--msg-success);
+    font-weight: 600;
+}
+
+.board-table .col-vote.vote-neg {
+    color: var(--msg-error);
+}
+
+.popular-star {
+    margin-right: 5px;
+    font-size: 13px;
+}
+
+.article-title .popular-star {
+    font-size: 18px;
+}
+
 .board-table .empty-row td {
     padding: 44px 16px;
     color: var(--text-muted);
@@ -520,11 +543,81 @@ a.page-item:hover {
 
 .article-body {
     padding: 24px 20px;
-    min-height: 240px;
+    min-height: 220px;
     font-size: 15px;
     line-height: 1.75;
     color: var(--text-main);
     word-break: break-word;
+}
+
+/* 게시글 내 추천 / 비추천 버튼 영역  */
+.vote-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 20px 30px;
+}
+
+.vote-btn {
+    min-width: 112px;
+    padding: 12px 18px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background-color: #202020;
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    color: var(--text-main);
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.vote-btn:hover {
+    background-color: #2b2b2b;
+    border-color: #5c5c5c;
+}
+
+.vote-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.vote-label i {
+    font-size: 13px;
+}
+
+.vote-count {
+    font-size: 13px;
+    color: var(--text-sub);
+}
+
+.vote-btn-up.voted {
+    background-color: #1f3328;
+    border-color: var(--accent-primary);
+    color: #ffffff;
+}
+
+.vote-btn-up.voted .vote-count,
+.vote-btn-up.voted i {
+    color: var(--msg-success);
+}
+
+.vote-btn-down.voted {
+    background-color: #351f22;
+    border-color: var(--accent-danger);
+    color: #ffffff;
+}
+
+.vote-btn-down.voted .vote-count,
+.vote-btn-down.voted i {
+    color: var(--msg-error);
 }
 
 .article-actions {
@@ -730,6 +823,10 @@ a.page-item:hover {
 
     .board-table .col-hit {
         width: 52px;
+    }
+
+    .board-table .col-vote {
+        width: 46px;
     }
 
     .search-row {
