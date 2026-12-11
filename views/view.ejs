@@ -79,6 +79,94 @@
                 <% } %>
             </div>
         </article>
+
+        <section id="comments" class="board-box comment-section">
+            <div class="comment-section-head">
+                <i class="fa-solid fa-comment"></i>
+                <span>댓글</span>
+                <span class="comment-total">[<%= comments.length %>]</span>
+            </div>
+
+            <div class="comment-list">
+                <% if (comments.length === 0) { %>
+                    <p class="comment-empty">아직 작성된 댓글이 없습니다.</p>
+                <% } %>
+
+                <% for (const c of comments) { %>
+                    <div class="comment-item <%= c.depth > 0 ? 'is-reply' : '' %>" style="--depth: <%= c.depth %>;">
+                        <% if (c.depth > 0) { %>
+                            <span class="reply-badge" aria-hidden="true"><i class="fa-solid fa-arrow-up"></i></span>
+                        <% } %>
+                        <div class="comment-card-wrap">
+                            <div class="comment-card">
+                                <div class="comment-head">
+                                    <span class="comment-author">
+                                        <% if (c.authorEmoji) { %><span class="profile-emoji"><%= c.authorEmoji %></span><% } else { %><i class="fa-solid fa-user profile-icon"></i><% } %><%= c.authorName %><% if (c.authorIp) { %><span class="author-ip">(<%= c.authorIp %>)</span><% } %>
+                                    </span>
+                                    <div class="comment-meta">
+                                        <span class="comment-date"><%= c.reg_date %></span>
+                                        <% if (c.isCommentAuthor) { %>
+                                            <span class="comment-sep">|</span>
+                                            <form action="/board/comment/del/<%= c.idx %>" method="post" class="comment-del-form" onsubmit="return confirm('댓글을 삭제하시겠습니까?');">
+                                                <input type="hidden" name="return_query" value="<%= viewQuery %>">
+                                                <button type="submit" class="comment-action-btn comment-del-btn"><i class="fa-solid fa-trash"></i>삭제</button>
+                                            </form>
+                                        <% } %>
+                                        <span class="comment-sep">|</span>
+                                        <button type="button" class="comment-action-btn btn-reply-toggle" data-idx="<%= c.idx %>"><i class="fa-solid fa-reply"></i>답글</button>
+                                    </div>
+                                </div>
+                                <div class="comment-body">
+                                    <% if (c.displayType === 'emoji') { %>
+                                        <div class="comment-emoticon"><%= c.content.trim() %></div>
+                                    <% } else if (c.displayType === 'gif') { %>
+                                        <img src="<%= c.gifUrl %>" alt="GIF 이모티콘" class="comment-gif" loading="lazy">
+                                    <% } else { %>
+                                        <div class="comment-text"><%= c.content %></div>
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <div class="reply-form-wrap" id="reply-form-<%= c.idx %>" hidden>
+                                <form action="/board/comment/<%= row.idx %>" method="post" class="comment-form-box reply-form-box">
+                                    <input type="hidden" name="parent_idx" value="<%= c.idx %>">
+                                    <input type="hidden" name="return_query" value="<%= viewQuery %>">
+                                    <div class="comment-form-head">
+                                        <span class="comment-form-title">답글 작성</span>
+                                        <% if (typeof loginUser !== 'undefined' && loginUser) { %>
+                                            <span class="comment-form-user">
+                                                <% if (loginUser.profileEmoji) { %><span class="profile-emoji"><%= loginUser.profileEmoji %></span><% } else { %><i class="fa-solid fa-user profile-icon"></i><% } %><%= loginUser.name %>
+                                            </span>
+                                        <% } %>
+                                    </div>
+                                    <textarea name="content" class="comment-textarea" placeholder="댓글, 이모지, GIF 링크를 입력하세요." required></textarea>
+                                    <div class="comment-form-actions reply-actions">
+                                        <button type="button" class="btn btn-reply-cancel" data-idx="<%= c.idx %>">취소</button>
+                                        <button type="submit" class="btn">작성</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+
+            <form action="/board/comment/<%= row.idx %>" method="post" class="comment-form-box main-comment-form">
+                <input type="hidden" name="return_query" value="<%= viewQuery %>">
+                <div class="comment-form-head">
+                    <span class="comment-form-title">댓글 작성</span>
+                    <% if (typeof loginUser !== 'undefined' && loginUser) { %>
+                        <span class="comment-form-user">
+                            <% if (loginUser.profileEmoji) { %><span class="profile-emoji"><%= loginUser.profileEmoji %></span><% } else { %><i class="fa-solid fa-user profile-icon"></i><% } %><%= loginUser.name %>
+                        </span>
+                    <% } %>
+                </div>
+                <textarea name="content" class="comment-textarea" placeholder="댓글, 이모지, GIF 링크를 입력하세요." required></textarea>
+                <div class="comment-form-actions">
+                    <button type="submit" class="btn">작성</button>
+                </div>
+            </form>
+        </section>
     </main>
 
     <script>
@@ -116,6 +204,31 @@
 
         btnUp.addEventListener('click', () => toggleVote('up'));
         btnDown.addEventListener('click', () => toggleVote('down'));
+
+        // 답글 입력창 열기 / 닫기
+        document.querySelectorAll('.btn-reply-toggle').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = btn.dataset.idx;
+                const wrap = document.getElementById(`reply-form-${idx}`);
+                if (!wrap) return;
+                const willOpen = wrap.hidden;
+                document.querySelectorAll('.reply-form-wrap').forEach((el) => {
+                    el.hidden = true;
+                });
+                if (willOpen) {
+                    wrap.hidden = false;
+                    const ta = wrap.querySelector('textarea');
+                    if (ta) ta.focus();
+                }
+            });
+        });
+
+        document.querySelectorAll('.btn-reply-cancel').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const wrap = document.getElementById(`reply-form-${btn.dataset.idx}`);
+                if (wrap) wrap.hidden = true;
+            });
+        });
     </script>
 </body>
 </html>

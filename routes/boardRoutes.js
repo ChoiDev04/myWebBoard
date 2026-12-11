@@ -66,6 +66,129 @@ function buildListQuery({ mode, sort, type, q }) {
    return str ? `?${str}` : '';
 }
 
+// 댓글 단일 이모지 판정 (100x100)
+function isSingleEmoji(str) {
+   if (typeof str !== 'string') return false;
+   const trimmed = str.trim();
+   if (!trimmed || trimmed.length > 32) return false;
+   const segmenter = new Intl.Segmenter('ko', { granularity: 'grapheme' });
+   if ([...segmenter.segment(trimmed)].length !== 1) return false;
+   return /^(\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]{2}|[#*0-9]\uFE0F?\u20E3)/u.test(trimmed);
+}
+
+// GIF URL 공유 링크 추출
+function extractDirectGifUrl(str) {
+   if (typeof str !== 'string') return '';
+   const trimmed = str.trim();
+   if (!trimmed || /\s/.test(trimmed)) return '';
+   let parsed;
+   try {
+      parsed = new URL(trimmed);
+   } catch {
+      return '';
+   }
+   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+   // tenor.com 단축 링크(예: https://tenor.com/xxx.gif)는 HTML 페이지로 리다이렉트되므로 직접 이미지에서 제외
+   const isTenorPageHost = parsed.hostname === 'tenor.com' || parsed.hostname === 'www.tenor.com';
+   if (!isTenorPageHost && /\.gif$/i.test(parsed.pathname)) {
+      return parsed.href;
+   }
+   if ((parsed.hostname === 'giphy.com' || parsed.hostname === 'www.giphy.com') && parsed.pathname.startsWith('/gifs/')) {
+      const lastSeg = parsed.pathname.split('/').filter(Boolean).pop() || '';
+      const id = lastSeg.split('-').pop();
+      if (id && /^[A-Za-z0-9]+$/.test(id)) {
+         return `https://media.giphy.com/media/${id}/giphy.gif`;
+      }
+   }
+   return '';
+}
+
+// Tenor 공유 링크 GIF 이미지 URL로 변환
+async function resolveGifContent(rawText) {
+   const trimmed = rawText.trim();
+   if (!trimmed || /\s/.test(trimmed)) return trimmed;
+
+   const direct = extractDirectGifUrl(trimmed);
+   if (direct) return direct;
+
+   let parsed;
+   try {
+      parsed = new URL(trimmed);
+   } catch {
+      return trimmed;
+   }
+   if ((parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
+       (parsed.hostname === 'tenor.com' || parsed.hostname === 'www.tenor.com') &&
+       parsed.pathname.length > 1) {
+      try {
+         const controller = new AbortController();
+         const timer = setTimeout(() => controller.abort(), 4000);
+         const res = await fetch(parsed.href, {
+            signal: controller.signal,
+            headers: { 'User-Agent': 'Mozilla/5.0' }
+         });
+         clearTimeout(timer);
+         if (res.ok) {
+            const html = await res.text();
+            const m = html.match(/property=["']og:image["'][^>]+content=["'](https:\/\/(?:media\d*|c)\.tenor\.com\/[^"']+\.gif)["']/i)
+               || html.match(/content=["'](https:\/\/(?:media\d*|c)\.tenor\.com\/[^"']+\.gif)["'][^>]+property=["']og:image["']/i);
+            if (m && m[1]) return m[1];
+         }
+      } catch {
+         // 네트워크 오류/시간 초과 시 원문 유지
+      }
+   }
+   return trimmed;
+}
+
+// 댓글 표시 타입 및 작성자 정보 세팅
+function decorateComment(row, currentUserId) {
+   attachAuthorInfo(row);
+   row.isCommentAuthor = currentUserId === row.userid;
+   const gifUrl = extractDirectGifUrl(row.content);
+   if (isSingleEmoji(row.content)) {
+      row.displayType = 'emoji';
+      row.gifUrl = '';
+   } else if (gifUrl) {
+      row.displayType = 'gif';
+      row.gifUrl = gifUrl;
+   } else {
+      row.displayType = 'text';
+      row.gifUrl = '';
+   }
+   return row;
+}
+
+// 댓글 + 답글 트리 순서 정렬 (depth 최대 4단계)
+function buildCommentTree(rows) {
+   const byParent = new Map();
+   const validIds = new Set(rows.map((r) => r.idx));
+
+   for (const row of rows) {
+      const pid = row.parent_idx && validIds.has(row.parent_idx) ? row.parent_idx : 0;
+      if (!byParent.has(pid)) byParent.set(pid, []);
+      byParent.get(pid).push(row);
+   }
+
+   const ordered = [];
+   function walk(parentId, depth) {
+      const children = byParent.get(parentId) || [];
+      for (const item of children) {
+         item.depth = Math.min(depth, 4);
+         ordered.push(item);
+         walk(item.idx, depth + 1);
+      }
+   }
+   walk(0, 0);
+   return ordered;
+}
+
+function sanitizeReturnQuery(raw) {
+   if (typeof raw !== 'string') return '';
+   if (!raw.startsWith('?') || /[\r\n]/.test(raw)) return '';
+   return raw;
+}
+
 // 라우터 설정
 router.route('/write')
    .get((req, res) => {
@@ -171,20 +294,24 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
          return res.status(400).send('게시판 목록 조회 오류');
       }
 
-      // 해당 페이지 글 목록 불러오기 (작성자 이름 + 프로필 이모지 + 동명이인 수 + 추천/비추천 수 조회)
+      // 해당 페이지 글 목록 불러오기 (작성자 이름 + 프로필 이모지 + 동명이인 수 + 추천/비추천 수 + 댓글 수 조회)
       try {
          let sql = `SELECT b.idx, b.userid, b.title, b.reg_date, b.hit, b.reg_ip,
                            u.name AS author_name,
                            u.profile_emoji AS author_emoji,
                            (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt,
                            COALESCE(v.up_count, 0) AS up_count,
-                           COALESCE(v.down_count, 0) AS down_count
+                           COALESCE(v.down_count, 0) AS down_count,
+                           (SELECT COUNT(*) FROM board_comment c WHERE c.board_idx = b.idx) AS comment_count
                     FROM board b
                     LEFT JOIN user u ON b.userid = u.userid
                     ${voteJoinSql}${whereSql}
                     ${orderSql} LIMIT ?, ?`;
          let [rows] = await dbConn.query(sql, [...whereParams, offset, pageCount]);
-         rows = rows.map((row) => attachVoteInfo(attachAuthorInfo(row)));
+         rows = rows.map((row) => {
+            row.commentCount = Number(row.comment_count || 0);
+            return attachVoteInfo(attachAuthorInfo(row));
+         });
 
          const listQuery = buildListQuery({ mode, sort, type, q: keyword });
          const allModeUrl = `/board/list${buildListQuery({ mode: 'all', sort, type, q: keyword })}`;
@@ -230,6 +357,16 @@ router.route('/view/:idx')
 
       let backUrl = (page > 0 ? `/board/list/${page}` : '/board/list') + buildListQuery({ mode, sort, type, q: keyword });
 
+      const viewParams = new URLSearchParams();
+      if (page > 0) viewParams.set('page', String(page));
+      if (mode === 'popular') viewParams.set('mode', 'popular');
+      if (sort === 'votes') viewParams.set('sort', 'votes');
+      if (keyword) {
+         viewParams.set('type', type);
+         viewParams.set('q', keyword);
+      }
+      const viewQuery = viewParams.toString() ? `?${viewParams.toString()}` : '';
+
       // db 연결
       let dbConn = require('../db/dbConnect');
 
@@ -253,8 +390,12 @@ router.route('/view/:idx')
 
          const isAuthor = req.session.userid === rows[0].userid;
 
+         // 댓글 작성/삭제 직후 리다이렉트된 경우 조회수 중복 증가 방지
+         const skipHit = req.session.skipHitIdx === idx;
+         if (skipHit) delete req.session.skipHitIdx;
+
          // 작성자가 아닌 경우에만 조회수 증가
-         if (!isAuthor) {
+         if (!isAuthor && !skipHit) {
             await dbConn.query('UPDATE board SET hit = hit + 1 WHERE idx = ?', [idx]);
             rows[0].hit = Number(rows[0].hit || 0) + 1;
          }
@@ -267,6 +408,22 @@ router.route('/view/:idx')
          const votedUp = myVotes.some((v) => v.vote_type === 'up');
          const votedDown = myVotes.some((v) => v.vote_type === 'down');
 
+         // 댓글 목록 조회 (작성자 이름 + 프로필 이모지 + 동명이인 수)
+         let [commentRows] = await dbConn.query(
+            `SELECT c.idx, c.board_idx, c.parent_idx, c.userid, c.content, c.reg_date, c.reg_ip,
+                    u.name AS author_name,
+                    u.profile_emoji AS author_emoji,
+                    (SELECT COUNT(*) FROM user u2 WHERE u2.name = u.name) AS name_cnt
+             FROM board_comment c
+             LEFT JOIN user u ON c.userid = u.userid
+             WHERE c.board_idx = ?
+             ORDER BY c.idx ASC`,
+            [idx]
+         );
+         const comments = buildCommentTree(
+            commentRows.map((c) => decorateComment(c, req.session.userid))
+         );
+
          //개행처리
          rows[0].content = nl2br(rows[0].content);
          attachVoteInfo(attachAuthorInfo(rows[0]));
@@ -276,12 +433,114 @@ router.route('/view/:idx')
             page: page,
             isAuthor: isAuthor,
             backUrl: backUrl,
+            viewQuery: viewQuery,
             votedUp: votedUp,
-            votedDown: votedDown
+            votedDown: votedDown,
+            comments: comments
          });
       } catch (err) {
          console.error(`${idx} 번호글 조회 오류:`, err);
          return res.status(400).send('글 조회 오류');
+      }
+   });
+
+// 댓글 / 답글 작성
+router.route('/comment/:idx')
+   .post(async (req, res) => {
+      let idx = Number(req.params.idx);
+      if (Number.isNaN(idx)) return res.status(400).send('잘못된 글 번호입니다.');
+
+      const rawContent = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
+      const returnQuery = sanitizeReturnQuery(req.body?.return_query);
+      if (!rawContent) {
+         return res.redirect(`/board/view/${idx}${returnQuery}#comments`);
+      }
+
+      let parentIdx = req.body?.parent_idx ? Number(req.body.parent_idx) : null;
+      if (parentIdx !== null && (Number.isNaN(parentIdx) || parentIdx <= 0)) {
+         parentIdx = null;
+      }
+
+      const userid = req.session.userid;
+      const regIp = getClientIp(req);
+      let dbConn = require('../db/dbConnect');
+
+      try {
+         // 게시글 존재 여부 확인
+         let [postRows] = await dbConn.query('SELECT idx FROM board WHERE idx = ?', [idx]);
+         if (postRows.length === 0) return res.status(404).send('글이 존재하지 않습니다.');
+
+         // 답글인 경우 부모 댓글이 같은 게시글 소속인지 검증
+         if (parentIdx !== null) {
+            let [parentRows] = await dbConn.query(
+               'SELECT idx FROM board_comment WHERE idx = ? AND board_idx = ?',
+               [parentIdx, idx]
+            );
+            if (parentRows.length === 0) parentIdx = null;
+         }
+
+         const finalContent = await resolveGifContent(rawContent);
+         await dbConn.query(
+            'INSERT INTO board_comment (board_idx, parent_idx, userid, content, reg_date, reg_ip) VALUES (?, ?, ?, ?, now(), ?)',
+            [idx, parentIdx, userid, finalContent, regIp]
+         );
+
+         req.session.skipHitIdx = idx;
+         return res.redirect(`/board/view/${idx}${returnQuery}#comments`);
+      } catch (err) {
+         console.error(`${idx} 번호글 댓글 작성 오류:`, err);
+         return res.status(500).send('댓글 작성 중 오류가 발생했습니다.');
+      }
+   });
+
+// 댓글 삭제 (작성자 본인만 가능, 하위 답글 포함 정리)
+router.route('/comment/del/:commentIdx')
+   .post(async (req, res) => {
+      let commentIdx = Number(req.params.commentIdx);
+      if (Number.isNaN(commentIdx)) return res.status(400).send('잘못된 댓글 번호입니다.');
+
+      const returnQuery = sanitizeReturnQuery(req.body?.return_query);
+      let dbConn = require('../db/dbConnect');
+
+      try {
+         let [rows] = await dbConn.query(
+            'SELECT idx, board_idx, userid FROM board_comment WHERE idx = ?',
+            [commentIdx]
+         );
+         if (rows.length === 0) return res.status(404).send('댓글이 존재하지 않습니다.');
+
+         if (rows[0].userid !== req.session.userid) {
+            return res.status(403).send('댓글 작성자만 삭제할 수 있습니다.');
+         }
+
+         const boardIdx = rows[0].board_idx;
+
+         // 해당 댓글과 그 하위 답글 ID 수집 후 일괄 삭제
+         let [allRows] = await dbConn.query(
+            'SELECT idx, parent_idx FROM board_comment WHERE board_idx = ?',
+            [boardIdx]
+         );
+         const toDelete = new Set([commentIdx]);
+         let added = true;
+         while (added) {
+            added = false;
+            for (const r of allRows) {
+               if (r.parent_idx && toDelete.has(r.parent_idx) && !toDelete.has(r.idx)) {
+                  toDelete.add(r.idx);
+                  added = true;
+               }
+            }
+         }
+
+         const ids = [...toDelete];
+         const placeholders = ids.map(() => '?').join(', ');
+         await dbConn.query(`DELETE FROM board_comment WHERE idx IN (${placeholders})`, ids);
+
+         req.session.skipHitIdx = boardIdx;
+         return res.redirect(`/board/view/${boardIdx}${returnQuery}#comments`);
+      } catch (err) {
+         console.error(`${commentIdx} 댓글 삭제 오류:`, err);
+         return res.status(500).send('댓글 삭제 중 오류가 발생했습니다.');
       }
    });
 
@@ -464,8 +723,9 @@ router.route('/del/:idx')
             return res.status(403).render('del_res', { error: true, msg: '작성자만 삭제할 수 있습니다.' });
          }
 
-         // 연관 추천 기록 및 글 삭제
+         // 연관 추천·댓글 기록 및 글 삭제
          await dbConn.query('DELETE FROM board_vote WHERE board_idx = ?', [idx]);
+         await dbConn.query('DELETE FROM board_comment WHERE board_idx = ?', [idx]);
 
          let sql = 'DELETE FROM board WHERE idx = ? AND userid = ?';
          await dbConn.query(sql, [idx, req.session.userid]);

@@ -78,7 +78,7 @@
                                     </td>
                                     <td class="col-title">
                                         <a href="/board/view/<%= row.idx %>?page=<%= page %><%= viewExtraQuery %>">
-                                            <% if (row.isPopular) { %><i class="fa-solid fa-star popular-star" title="인기글"></i><% } %><%= row.title %>
+                                            <% if (row.isPopular) { %><i class="fa-solid fa-star popular-star" title="인기글"></i><% } %><%= row.title %><% if (row.commentCount > 0) { %><span class="comment-cnt">[<%= row.commentCount %>]</span><% } %>
                                         </a>
                                     </td>
                                     <td class="col-author">
