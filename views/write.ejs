@@ -3,32 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>글쓰기</title>
+    <title>글쓰기 - SoyMilk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>글쓰기</h1>
-    <form name="write" action="" method="post">
-        <table>
-            <tr>
-                <td>작성자</td>
-                <td><input type="text" name="userid" value="<%= userid %>" readonly required></td>
-            </tr>
-            <tr>
-                <td>제목</td>
-                <td><input type="text" name="title" placeholder="제목 입력" required></td>
-            </tr>
-            <tr>
-                <td>내용:</td>
-                <td><textarea name="content" rows="10" cols="30" required></textarea></td>
-            </tr>
-            <tr>
-                <td colspan="2">
-                    <button type="button" onclick="location.href='/board/list'">목록</button>
-                    <input type="reset" value="초기화">
-                    <input type="submit" value="글등록">
-                </td>
-            </tr>
-        </table>
-    </form>
+    <header class="top-nav">
+        <div class="nav-inner">
+            <div class="nav-left">
+                <a href="/" class="brand">SoyMilk</a>
+            </div>
+            <div class="nav-right">
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="board-box">
+            <div class="board-head">
+                <div>
+                    <h1 class="board-title">글쓰기</h1>
+                    <p class="board-desc">새 게시글을 작성합니다</p>
+                </div>
+            </div>
+
+            <form name="write" action="" method="post" class="form-body">
+                <div class="form-group">
+                    <label class="form-label" for="userid">작성자</label>
+                    <input type="text" id="userid" name="userid" class="form-input" value="<%= userid %>" readonly required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="title">제목</label>
+                    <input type="text" id="title" name="title" class="form-input" placeholder="제목을 입력하세요" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="content">내용</label>
+                    <textarea id="content" name="content" class="form-textarea" placeholder="내용을 입력하세요" required></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/board/list" class="btn"><i class="fa-solid fa-list"></i>목록</a>
+                    <div class="btn-group">
+                        <button type="reset" class="btn"><i class="fa-solid fa-rotate-left"></i>초기화</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i>글등록</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+    </main>
 </body>
 </html>

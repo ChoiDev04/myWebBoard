@@ -1,57 +1,119 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>게시판</title>
+    <title>게시판 - SoyMilk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
-    <h1>게시판</h1>
-    <table>
-        <tr>
-            <th>번호</th>
-            <th>작성자</th>
-            <th>제목</th>
-            <th>작성일</th>
-            <th>조회</th>
-        </tr>
-        <% if (rows.length === 0) { %>
-        <tr>
-            <td colspan="5">등록된 게시글이 없습니다.</td>
-        </tr>
-        <% } %>
-        <% for(let i = 0; i < rows.length; i++) {
-            let row = rows[i];
-        %>
-        <tr>
-            <td><%= row.idx %></td>
-            <td><%= row.userid %></td>
-            <td><a href="/board/view/<%= row.idx %>?page=<%= page %>"><%= row.title %></a></td>
-            <td><%= row.reg_date %></td>
-            <td><%= row.hit %></td>
-        </tr>
-        <% } %>
-    </table>
-    <%
-        let prev = Number(page)-1;
-        let next = Number(page)+1;
-    %>
-    <table>
-        <tr>
-            <td width="33%">
-                <% if( prev >= 0 ) { %>
-                <a href="/board/list/<%=prev%>">[이전]</a>
-                <%}%>
-            </td>
-            <td>
-                <button type="button" onclick="location.href='/board/write'">글쓰기</button>
-            </td>
-            <td width="33%">
-                <% if( next < totalPage ) { %>
-                <a href="/board/list/<%=next%>">[다음]</a>
-                <%}%>
-            </td>
-        </tr>
-    </table>
+    <header class="top-nav">
+        <div class="nav-inner">
+            <div class="nav-left">
+                <a href="/" class="brand">SoyMilk</a>
+            </div>
+            <div class="nav-right">
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="board-box">
+            <div class="board-head">
+                <div class="board-head-left">
+                    <div class="board-avatar" aria-hidden="true">🫛</div>
+                    <div>
+                        <h1 class="board-title">자유 게시판</h1>
+                        <p class="board-desc">자유로운 주제를 다룹니다.</p>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <a href="/board/write" class="btn btn-primary"><i class="fa-solid fa-pen"></i>글쓰기</a>
+                </div>
+            </div>
+
+            <table class="board-table">
+                <thead>
+                    <tr>
+                        <th class="col-num">번호</th>
+                        <th class="col-title">제목</th>
+                        <th class="col-author">작성자</th>
+                        <th class="col-date">작성일</th>
+                        <th class="col-hit">조회수</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (rows.length===0) { %>
+                        <tr class="empty-row">
+                            <td colspan="5">등록된 게시글이 없습니다.</td>
+                        </tr>
+                        <% } %>
+                            <% for (let i=0; i < rows.length; i++) { let row=rows[i]; %>
+                                <tr>
+                                    <td class="col-num">
+                                        <%= row.idx %>
+                                    </td>
+                                    <td class="col-title">
+                                        <a href="/board/view/<%= row.idx %>?page=<%= page %>">
+                                            <%= row.title %>
+                                        </a>
+                                    </td>
+                                    <td class="col-author">
+                                        <%= row.userid %>
+                                    </td>
+                                    <td class="col-date">
+                                        <%= row.reg_date %>
+                                    </td>
+                                    <td class="col-hit">
+                                        <%= row.hit %>
+                                    </td>
+                                </tr>
+                                <% } %>
+                </tbody>
+            </table>
+
+            <%
+                let currentPage = Number(page);
+                let safeTotalPage = Math.max(Number(totalPage), 1);
+                let blockSize = 10;
+                let startPage = Math.floor(currentPage / blockSize) * blockSize;
+                let endPage = Math.min(startPage + blockSize - 1, safeTotalPage - 1);
+            %>
+            <div class="board-footer">
+                <div class="board-actions">
+                    <div class="btn-group">
+                        <a href="/board/write" class="btn"><i class="fa-solid fa-pen"></i>글쓰기</a>
+                    </div>
+                </div>
+
+                <nav class="pagination" aria-label="페이지 이동">
+                    <% if (startPage > 0) { %>
+                        <a href="/board/list/0" class="page-item" title="첫 페이지">&laquo;</a>
+                        <a href="/board/list/<%= startPage - 1 %>" class="page-item" title="이전 10페이지">&lsaquo;</a>
+                    <% } %>
+
+                    <% for (let p = startPage; p <= endPage; p++) { %>
+                        <% if (p === currentPage) { %>
+                            <span class="page-item active"><%= p + 1 %></span>
+                        <% } else { %>
+                            <a href="/board/list/<%= p %>" class="page-item"><%= p + 1 %></a>
+                        <% } %>
+                    <% } %>
+
+                    <% if (endPage < safeTotalPage - 1) { %>
+                        <a href="/board/list/<%= endPage + 1 %>" class="page-item" title="다음 10페이지">&rsaquo;</a>
+                        <a href="/board/list/<%= safeTotalPage - 1 %>" class="page-item" title="마지막 페이지">&raquo;</a>
+                    <% } %>
+                </nav>
+            </div>
+        </section>
+    </main>
 </body>
+
 </html>

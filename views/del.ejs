@@ -3,17 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>글 삭제</title>
+    <title>글 삭제 - SoyMilk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>글 삭제</h1>
-    <form name="del" action="" method="post">
-        <input type="hidden" name="page" value="<%= page %>">
-        <p><strong><%= row.title %></strong> 글을 정말로 삭제하시겠습니까?</p>
-        <!-- <button onclick="history.go(-1)">취소</button> -->
-        <input type="button" value="취소" onclick="history.go(-1)">
-        <input type="submit" value="삭제">
-    </form>
+    <header class="top-nav">
+        <div class="nav-inner">
+            <div class="nav-left">
+                <a href="/" class="brand">SoyMilk</a>
+            </div>
+        </div>
+    </header>
 
+    <main class="auth-container">
+        <section class="msg-box">
+            <h1 class="msg-title">글 삭제</h1>
+            <form name="del" action="" method="post">
+                <input type="hidden" name="page" value="<%= page %>">
+                <p class="msg-text">
+                    <strong><%= row.title %></strong><br>
+                    게시글을 정말로 삭제하시겠습니까?
+                </p>
+                <div class="msg-actions">
+                    <button type="button" class="btn" onclick="history.go(-1)"><i class="fa-solid fa-arrow-left"></i>취소</button>
+                    <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash"></i>삭제</button>
+                </div>
+            </form>
+        </section>
+    </main>
 </body>
 </html>

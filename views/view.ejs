@@ -3,49 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>글보기</title>
+    <title><%= row.title %> - SoyMilk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>글보기</h1>
-    <table>
-        <tr>
-            <td>작성자:</td>
-            <td><%= row.userid %></td>
-        </tr>
-        <tr>
-            <td>제목:</td>
-            <td><%= row.title %></td>
-        </tr>
-        <tr>
-            <td>작성일:</td>
-            <td><%= row.reg_date %></td>
-        </tr>
-        <tr>
-            <td>조회수:</td>
-            <td><%= row.hit %></td>
-        </tr>
-        <tr>
-            <td>내용:</td>
-            <!-- html 출력 %= %- 사용 -->
-            <td><%- row.content %></td>
-        </tr>
-    </table>
-    <table>
-        <% if (isAuthor) { %>
-        <tr>
-            <td>
-                <a href="/board/edit/<%= row.idx %>?page=<%= page %>">[수정]</a>
-            </td>
-            <td>
-                <a href="/board/del/<%= row.idx %>?page=<%= page %>">[삭제]</a>
-            </td>
-        </tr>
-        <% } %>
-        <tr>
-            <td colspan="2">
-                <a href="/board/list<%= page > 0 ? '/' + page : '' %>">글목록</a>
-            </td>
-        </tr>
-    </table>
+    <header class="top-nav">
+        <div class="nav-inner">
+            <div class="nav-left">
+                <a href="/" class="brand">SoyMilk</a>
+            </div>
+            <div class="nav-right">
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <article class="board-box">
+            <div class="article-head">
+                <h1 class="article-title"><%= row.title %></h1>
+                <div class="article-meta">
+                    <span class="meta-author"><%= row.userid %></span>
+                    <div class="meta-right">
+                        <span>조회 <%= row.hit %></span>
+                        <span>작성일 <%= row.reg_date %></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="article-body">
+                <!-- html 출력 %= %- 사용 -->
+                <%- row.content %>
+            </div>
+
+            <div class="article-actions">
+                <div class="btn-group">
+                    <a href="/board/list<%= page > 0 ? '/' + page : '' %>" class="btn"><i class="fa-solid fa-list"></i>글목록</a>
+                </div>
+
+                <% if (isAuthor) { %>
+                <div class="btn-group">
+                    <a href="/board/edit/<%= row.idx %>?page=<%= page %>" class="btn"><i class="fa-solid fa-pen"></i>수정</a>
+                    <a href="/board/del/<%= row.idx %>?page=<%= page %>" class="btn btn-danger"><i class="fa-solid fa-trash"></i>삭제</a>
+                </div>
+                <% } %>
+            </div>
+        </article>
+    </main>
 </body>
 </html>

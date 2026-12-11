@@ -2,17 +2,38 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=<device-width>, initial-scale=1.0">
-    <title>회원가입</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>회원가입 - SoyMilk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>회원 가입</h1>
-    <% if(error) { %>
-        <p><%= msg %></p>
-        <button onclick="history.go(-1);">이전으로</button>
-    <%} else { %>
-        <p><%= name %>님 가입을 환영합니다!</p>
-        <button onclick="location.href='/users/login'">로그인하기</button>
-    <% } %>
+    <header class="top-nav">
+        <div class="nav-inner">
+            <div class="nav-left">
+                <a href="/" class="brand">SoyMilk</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-container">
+        <section class="msg-box">
+            <h1 class="msg-title">회원가입</h1>
+            <% if (error) { %>
+                <p class="msg-text msg-error"><%= msg %></p>
+                <div class="msg-actions">
+                    <button type="button" class="btn" onclick="history.go(-1);"><i class="fa-solid fa-arrow-left"></i>이전으로</button>
+                </div>
+            <% } else { %>
+                <p class="msg-text msg-success"><%= name %>님 가입을 환영합니다!</p>
+                <div class="msg-actions">
+                    <a href="/users/login" class="btn btn-primary"><i class="fa-solid fa-right-to-bracket"></i>로그인하기</a>
+                </div>
+            <% } %>
+        </section>
+    </main>
 </body>
 </html>

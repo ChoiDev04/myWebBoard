@@ -3,16 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>글쓰기</title>
+    <title>글쓰기 - SoyMilk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-    <h1>글쓰기</h1>
-    <% if(error) { %>
-        <p><%= typeof msg !== 'undefined' ? msg : '글등록 오류입니다.' %></p>
-        <button onclick="history.go(-1);">이전으로</button>
-    <%} else { %>
-        <p>글이 정상적으로 등록되었습니다.</p>
-        <button onclick="location.href='/board/list'">글목록</button>
-    <% } %>
+    <header class="top-nav">
+        <div class="nav-inner">
+            <div class="nav-left">
+                <a href="/" class="brand">SoyMilk</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-container">
+        <section class="msg-box">
+            <h1 class="msg-title">글쓰기</h1>
+            <% if (error) { %>
+                <p class="msg-text msg-error"><%= typeof msg !== 'undefined' ? msg : '글등록 오류입니다.' %></p>
+                <div class="msg-actions">
+                    <button type="button" class="btn" onclick="history.go(-1);"><i class="fa-solid fa-arrow-left"></i>이전으로</button>
+                </div>
+            <% } else { %>
+                <p class="msg-text msg-success">글이 정상적으로 등록되었습니다.</p>
+                <div class="msg-actions">
+                    <a href="/board/list" class="btn btn-primary"><i class="fa-solid fa-list"></i>글목록</a>
+                </div>
+            <% } %>
+        </section>
+    </main>
 </body>
 </html>
