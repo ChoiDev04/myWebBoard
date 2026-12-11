@@ -8,7 +8,7 @@
 <body>
     <h1>글 수정</h1>
     <% if(error) {%>
-        <p style="color: red;">글 수정 오류입니다.</p>
+        <p style="color: red;"><%= typeof msg !== 'undefined' ? msg : '글 수정 오류입니다.' %></p>
         <button onclick="history.go(-1)">돌아가기</button>
     <% } else { %>
         <p style="color: green;">글 수정이 완료되었습니다.</p>

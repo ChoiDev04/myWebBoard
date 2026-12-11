@@ -8,9 +8,10 @@
 <body>
     <h1>글 삭제</h1>
     <form name="del" action="" method="post">
-        <p>정말로 삭제하시겠습니까?</p>
+        <input type="hidden" name="page" value="<%= page %>">
+        <p><strong><%= row.title %></strong> 글을 정말로 삭제하시겠습니까?</p>
         <!-- <button onclick="history.go(-1)">취소</button> -->
-        <input type="reset" value="취소" onclick="history.go(-1)">
+        <input type="button" value="취소" onclick="history.go(-1)">
         <input type="submit" value="삭제">
     </form>
 

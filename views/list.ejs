@@ -15,13 +15,18 @@
             <th>작성일</th>
             <th>조회</th>
         </tr>
+        <% if (rows.length === 0) { %>
+        <tr>
+            <td colspan="5">등록된 게시글이 없습니다.</td>
+        </tr>
+        <% } %>
         <% for(let i = 0; i < rows.length; i++) {
             let row = rows[i];
         %>
         <tr>
             <td><%= row.idx %></td>
             <td><%= row.userid %></td>
-            <td><a href="/board/view/<%= row.idx %>"><%= row.title %></a></td>
+            <td><a href="/board/view/<%= row.idx %>?page=<%= page %>"><%= row.title %></a></td>
             <td><%= row.reg_date %></td>
             <td><%= row.hit %></td>
         </tr>
@@ -39,7 +44,7 @@
                 <%}%>
             </td>
             <td>
-               
+                <button type="button" onclick="location.href='/board/write'">글쓰기</button>
             </td>
             <td width="33%">
                 <% if( next < totalPage ) { %>
