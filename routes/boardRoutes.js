@@ -1,7 +1,25 @@
 // express mmodule 불러오기
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 // 라우터 생성
 const router = express.Router();
+
+// 기본 이모티콘 목록 로드 (public/images/emoticons/emoticons.json)
+const emoticonMap = new Map();
+const emoticonUrlSet = new Set();
+try {
+   const emoJsonPath = path.join(__dirname, '..', 'public', 'images', 'emoticons', 'emoticons.json');
+   const emoData = JSON.parse(fs.readFileSync(emoJsonPath, 'utf8'));
+   for (const cat of emoData.categories || []) {
+      for (const item of cat.items || []) {
+         emoticonMap.set(item.code, item);
+         emoticonUrlSet.add(item.url);
+      }
+   }
+} catch (err) {
+   console.error('이모티콘 메타데이터 로드 오류:', err);
+}
 
 // 로그인 여부 확인
 function requireLogin(req, res, next) {
@@ -145,6 +163,18 @@ async function resolveGifContent(rawText) {
 function decorateComment(row, currentUserId) {
    attachAuthorInfo(row);
    row.isCommentAuthor = currentUserId === row.userid;
+
+   const trimmed = typeof row.content === 'string' ? row.content.trim() : '';
+   const emoMatch = trimmed.match(/^:emo:([A-Za-z0-9_]+\/[A-Za-z0-9_]+):$/);
+   if (emoMatch && emoticonMap.has(emoMatch[1])) {
+      const emo = emoticonMap.get(emoMatch[1]);
+      row.displayType = 'sticker';
+      row.stickerUrl = emo.url;
+      row.stickerLabel = emo.label;
+      row.gifUrl = '';
+      return row;
+   }
+
    const gifUrl = extractDirectGifUrl(row.content);
    if (isSingleEmoji(row.content)) {
       row.displayType = 'emoji';
@@ -249,17 +279,22 @@ function validateBoardContent(rawContent) {
             if (op.insert.trim().length > 0) hasContent = true;
          } else if (op.insert && typeof op.insert === 'object') {
             if (typeof op.insert.image === 'string') {
-               let imgUrl;
-               try {
-                  imgUrl = new URL(op.insert.image);
-               } catch {
-                  return { ok: false, msg: '올바르지 않은 이미지 URL이 포함되어 있습니다.' };
+               if (emoticonUrlSet.has(op.insert.image)) {
+                  nextOp.insert = { image: op.insert.image };
+                  hasContent = true;
+               } else {
+                  let imgUrl;
+                  try {
+                     imgUrl = new URL(op.insert.image);
+                  } catch {
+                     return { ok: false, msg: '올바르지 않은 이미지 URL이 포함되어 있습니다.' };
+                  }
+                  if (imgUrl.protocol !== 'http:' && imgUrl.protocol !== 'https:') {
+                     return { ok: false, msg: '외부 http/https 이미지 URL만 삽입할 수 있습니다.' };
+                  }
+                  nextOp.insert = { image: imgUrl.href };
+                  hasContent = true;
                }
-               if (imgUrl.protocol !== 'http:' && imgUrl.protocol !== 'https:') {
-                  return { ok: false, msg: '외부 http/https 이미지 URL만 삽입할 수 있습니다.' };
-               }
-               nextOp.insert = { image: imgUrl.href };
-               hasContent = true;
             } else {
                continue;
             }
@@ -403,7 +438,7 @@ router.route('/list{/*page}') // 선택적 파라메터로 page값 받기
       let dbConn = require('../db/dbConnect');
       // 전체 글의 수 확인
       let totalCount = 0; // 전체 글 수
-      let pageCount = 5; // 페이지당 글 수
+      let pageCount = 10; // 페이지당 글 수
       let totalPage = 0; // 전체 페이지 수
       let offset = 0; // 페이지의 첫 글의 위치
       try {

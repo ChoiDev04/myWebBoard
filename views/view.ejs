@@ -1,19 +1,24 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="no-referrer">
-    <title><%= row.title %> - SoyMilk</title>
+    <title>
+        <%= row.title %> - SoyMilk
+    </title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <% if (isDelta) { %>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.bubble.css">
-    <% } %>
-    <link rel="stylesheet" href="/css/style.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.bubble.css">
+        <% } %>
+            <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
     <header class="top-nav">
         <div class="nav-inner">
@@ -21,19 +26,24 @@
                 <a href="/" class="brand"><span class="brand-emoji" aria-hidden="true">🥛</span>SoyMilk</a>
             </div>
             <div class="nav-right">
-                <% if (typeof loginUser !== 'undefined' && loginUser) { %>
+                <% if (typeof loginUser !=='undefined' && loginUser) { %>
                     <a href="/users/settings" class="nav-user" title="유저 설정">
                         <% if (loginUser.profileEmoji) { %>
-                            <span class="profile-emoji"><%= loginUser.profileEmoji %></span>
-                        <% } else { %>
-                            <i class="fa-solid fa-user"></i>
-                        <% } %>
-                        <span><%= loginUser.name %></span>
+                            <span class="profile-emoji">
+                                <%= loginUser.profileEmoji %>
+                            </span>
+                            <% } else { %>
+                                <i class="fa-solid fa-user"></i>
+                                <% } %>
+                                    <span>
+                                        <%= loginUser.name %>
+                                    </span>
                     </a>
                     <form action="/users/logout" method="post" class="nav-logout-form">
-                        <button type="submit" class="nav-link nav-logout-btn"><i class="fa-solid fa-right-from-bracket"></i>로그아웃</button>
+                        <button type="submit" class="nav-link nav-logout-btn"><i
+                                class="fa-solid fa-right-from-bracket"></i>로그아웃</button>
                     </form>
-                <% } %>
+                    <% } %>
             </div>
         </div>
     </header>
@@ -42,13 +52,26 @@
         <article class="board-box">
             <div class="article-head">
                 <h1 class="article-title">
-                    <i id="popular-star" class="fa-solid fa-star popular-star" title="인기글" <%= row.isPopular ? '' : 'hidden' %>></i><%= row.title %>
+                    <i id="popular-star" class="fa-solid fa-star popular-star" title="인기글" <%=row.isPopular ? ''
+                        : 'hidden' %>></i>
+                    <%= row.title %>
                 </h1>
                 <div class="article-meta">
-                    <span class="meta-author"><% if (row.authorEmoji) { %><span class="profile-emoji"><%= row.authorEmoji %></span><% } else { %><i class="fa-solid fa-user profile-icon"></i><% } %><%= row.authorName %><% if (row.authorIp) { %><span class="author-ip">(<%= row.authorIp %>)</span><% } %></span>
+                    <span class="meta-author">
+                        <% if (row.authorEmoji) { %><span class="profile-emoji">
+                                <%= row.authorEmoji %>
+                            </span>
+                            <% } else { %><i class="fa-solid fa-user profile-icon"></i>
+                                <% } %>
+                                    <%= row.authorName %>
+                                        <% if (row.authorIp) { %><span class="author-ip">(<%= row.authorIp %>)</span>
+                                            <% } %>
+                    </span>
                     <div class="meta-right">
                         <span>조회 <%= row.hit %></span>
-                        <span>추천 <span id="meta-vote-score"><%= row.voteScore %></span></span>
+                        <span>추천 <span id="meta-vote-score">
+                                <%= row.voteScore %>
+                            </span></span>
                         <span>작성일 <%= row.reg_date %></span>
                     </div>
                 </div>
@@ -57,19 +80,27 @@
             <div class="article-body">
                 <% if (isDelta) { %>
                     <div id="quill-viewer" class="quill-viewer"></div>
-                <% } else { %>
-                    <div class="article-plain"><%= row.content %></div>
-                <% } %>
+                    <% } else { %>
+                        <div class="article-plain">
+                            <%= row.content %>
+                        </div>
+                        <% } %>
             </div>
 
             <div class="vote-box">
-                <button type="button" id="btn-vote-up" class="vote-btn vote-btn-up <%= votedUp ? 'voted' : '' %>" data-type="up">
+                <button type="button" id="btn-vote-up" class="vote-btn vote-btn-up <%= votedUp ? 'voted' : '' %>"
+                    data-type="up">
                     <span class="vote-label"><i class="fa-solid fa-thumbs-up"></i>추천!</span>
-                    <span class="vote-count" id="vote-up-count"><%= row.upCount %></span>
+                    <span class="vote-count" id="vote-up-count">
+                        <%= row.upCount %>
+                    </span>
                 </button>
-                <button type="button" id="btn-vote-down" class="vote-btn vote-btn-down <%= votedDown ? 'voted' : '' %>" data-type="down">
+                <button type="button" id="btn-vote-down" class="vote-btn vote-btn-down <%= votedDown ? 'voted' : '' %>"
+                    data-type="down">
                     <span class="vote-label"><i class="fa-solid fa-thumbs-down"></i>비추!</span>
-                    <span class="vote-count" id="vote-down-count"><%= row.downCount %></span>
+                    <span class="vote-count" id="vote-down-count">
+                        <%= row.downCount %>
+                    </span>
                 </button>
             </div>
 
@@ -79,11 +110,13 @@
                 </div>
 
                 <% if (isAuthor) { %>
-                <div class="btn-group">
-                    <a href="/board/edit/<%= row.idx %>?page=<%= page %>" class="btn"><i class="fa-solid fa-pen"></i>수정</a>
-                    <a href="/board/del/<%= row.idx %>?page=<%= page %>" class="btn btn-danger"><i class="fa-solid fa-trash"></i>삭제</a>
-                </div>
-                <% } %>
+                    <div class="btn-group">
+                        <a href="/board/edit/<%= row.idx %>?page=<%= page %>" class="btn"><i
+                                class="fa-solid fa-pen"></i>수정</a>
+                        <a href="/board/del/<%= row.idx %>?page=<%= page %>" class="btn btn-danger"><i
+                                class="fa-solid fa-trash"></i>삭제</a>
+                    </div>
+                    <% } %>
             </div>
         </article>
 
@@ -95,9 +128,9 @@
             </div>
 
             <div class="comment-list">
-                <% if (comments.length === 0) { %>
+                <% if (comments.length===0) { %>
                     <p class="comment-empty">아직 작성된 댓글이 없습니다.</p>
-                <% } %>
+                    <% } %>
 
                 <% for (const c of comments) { %>
                     <div class="comment-item <%= c.depth > 0 ? 'is-reply' : '' %>" style="--depth: <%= c.depth %>;">
@@ -124,7 +157,9 @@
                                     </div>
                                 </div>
                                 <div class="comment-body">
-                                    <% if (c.displayType === 'emoji') { %>
+                                    <% if (c.displayType === 'sticker') { %>
+                                        <img src="<%= c.stickerUrl %>" alt="<%= c.stickerLabel %>" title="<%= c.stickerLabel %>" class="comment-sticker" loading="lazy">
+                                    <% } else if (c.displayType === 'emoji') { %>
                                         <div class="comment-emoticon"><%= c.content.trim() %></div>
                                     <% } else if (c.displayType === 'gif') { %>
                                         <img src="<%= c.gifUrl %>" alt="GIF 이모티콘" class="comment-gif" loading="lazy">
@@ -139,13 +174,17 @@
                                     <input type="hidden" name="parent_idx" value="<%= c.idx %>">
                                     <input type="hidden" name="return_query" value="<%= viewQuery %>">
                                     <div class="comment-form-head">
-                                        <span class="comment-form-title">답글 작성</span>
-                                        <% if (typeof loginUser !== 'undefined' && loginUser) { %>
-                                            <span class="comment-form-user">
-                                                <% if (loginUser.profileEmoji) { %><span class="profile-emoji"><%= loginUser.profileEmoji %></span><% } else { %><i class="fa-solid fa-user profile-icon"></i><% } %><%= loginUser.name %>
-                                            </span>
-                                        <% } %>
+                                        <div class="comment-form-head-left">
+                                            <span class="comment-form-title">답글 작성</span>
+                                            <% if (typeof loginUser !== 'undefined' && loginUser) { %>
+                                                <span class="comment-form-user">
+                                                    <% if (loginUser.profileEmoji) { %><span class="profile-emoji"><%= loginUser.profileEmoji %></span><% } else { %><i class="fa-solid fa-user profile-icon"></i><% } %><%= loginUser.name %>
+                                                </span>
+                                            <% } %>
+                                        </div>
+                                        <button type="button" class="comment-emo-btn"><i class="fa-regular fa-face-smile"></i>이모티콘</button>
                                     </div>
+                                    <div class="emoticon-picker-panel" hidden></div>
                                     <textarea name="content" class="comment-textarea" placeholder="댓글, 이모지, GIF 링크를 입력하세요." required></textarea>
                                     <div class="comment-form-actions reply-actions">
                                         <button type="button" class="btn btn-reply-cancel" data-idx="<%= c.idx %>">취소</button>
@@ -161,14 +200,19 @@
             <form action="/board/comment/<%= row.idx %>" method="post" class="comment-form-box main-comment-form">
                 <input type="hidden" name="return_query" value="<%= viewQuery %>">
                 <div class="comment-form-head">
-                    <span class="comment-form-title">댓글 작성</span>
-                    <% if (typeof loginUser !== 'undefined' && loginUser) { %>
-                        <span class="comment-form-user">
-                            <% if (loginUser.profileEmoji) { %><span class="profile-emoji"><%= loginUser.profileEmoji %></span><% } else { %><i class="fa-solid fa-user profile-icon"></i><% } %><%= loginUser.name %>
-                        </span>
-                    <% } %>
+                    <div class="comment-form-head-left">
+                        <span class="comment-form-title">댓글 작성</span>
+                        <% if (typeof loginUser !== 'undefined' && loginUser) { %>
+                            <span class="comment-form-user">
+                                <% if (loginUser.profileEmoji) { %><span class="profile-emoji"><%= loginUser.profileEmoji %></span><% } else { %><i class="fa-solid fa-user profile-icon"></i><% } %><%= loginUser.name %>
+                            </span>
+                        <% } %>
+                    </div>
+                    <button type="button" class="comment-emo-btn"><i class="fa-regular fa-face-smile"></i>이모티콘</button>
                 </div>
-                <textarea name="content" class="comment-textarea" placeholder="댓글, 이모지, GIF 링크를 입력하세요." required></textarea>
+                <div class="emoticon-picker-panel" hidden></div>
+                <textarea name="content" class="comment-textarea" placeholder="댓글, 이모지, GIF 링크를 입력하세요."
+                    required></textarea>
                 <div class="comment-form-actions">
                     <button type="submit" class="btn">작성</button>
                 </div>
@@ -177,72 +221,73 @@
     </main>
 
     <% if (isDelta) { %>
-    <script type="application/json" id="article-delta"><%- deltaJson %></script>
-    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
-    <script>
-        const articleDelta = JSON.parse(document.getElementById('article-delta').textContent);
-        const viewer = new Quill('#quill-viewer', {
-            theme: 'bubble',
-            readOnly: true,
-            modules: { toolbar: false }
-        });
-        viewer.setContents(articleDelta);
-    </script>
-    <% } %>
-
-    <script>
-        const boardIdx = '<%= row.idx %>';
-        const btnUp = document.getElementById('btn-vote-up');
-        const btnDown = document.getElementById('btn-vote-down');
-        const upCountEl = document.getElementById('vote-up-count');
-        const downCountEl = document.getElementById('vote-down-count');
-        const metaScoreEl = document.getElementById('meta-vote-score');
-        const starEl = document.getElementById('popular-star');
-
-        async function toggleVote(type) {
-            try {
-                const res = await fetch(`/board/vote/${boardIdx}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ type })
-                });
-                if (!res.ok) {
-                    const errData = await res.json().catch(() => ({}));
-                    alert(errData.error || '추천 처리에 실패했습니다.');
-                    return;
-                }
-                const data = await res.json();
-                upCountEl.textContent = data.upCount;
-                downCountEl.textContent = data.downCount;
-                metaScoreEl.textContent = data.voteScore;
-                btnUp.classList.toggle('voted', data.votedUp);
-                btnDown.classList.toggle('voted', data.votedDown);
-                starEl.hidden = !data.isPopular;
-            } catch (err) {
-                alert('서버와 통신 중 오류가 발생했습니다.');
-            }
-        }
-
-        btnUp.addEventListener('click', () => toggleVote('up'));
-        btnDown.addEventListener('click', () => toggleVote('down'));
-
-        // 답글 입력창 열기 / 닫기
-        document.querySelectorAll('.btn-reply-toggle').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const idx = btn.dataset.idx;
-                const wrap = document.getElementById(`reply-form-${idx}`);
-                if (!wrap) return;
-                const willOpen = wrap.hidden;
-                document.querySelectorAll('.reply-form-wrap').forEach((el) => {
-                    el.hidden = true;
-                });
-                if (willOpen) {
-                    wrap.hidden = false;
-                    const ta = wrap.querySelector('textarea');
-                    if (ta) ta.focus();
-                }
+        <script type="application/json" id="article-delta"><%- deltaJson %></script>
+        <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+        <script>
+            const articleDelta = JSON.parse(document.getElementById('article-delta').textContent);
+            const viewer = new Quill('#quill-viewer', {
+                theme: 'bubble',
+                readOnly: true,
+                modules: { toolbar: false }
             });
-        });
+            viewer.setContents(articleDelta);
+        </script>
+        <% } %>
+
+    <script src="/js/emoticonPicker.js"></script>
+            <script>
+                const boardIdx = '<%= row.idx %>';
+                const btnUp = document.getElementById('btn-vote-up');
+                const btnDown = document.getElementById('btn-vote-down');
+                const upCountEl = document.getElementById('vote-up-count');
+                const downCountEl = document.getElementById('vote-down-count');
+                const metaScoreEl = document.getElementById('meta-vote-score');
+                const starEl = document.getElementById('popular-star');
+
+                async function toggleVote(type) {
+                    try {
+                        const res = await fetch(`/board/vote/${boardIdx}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ type })
+                        });
+                        if (!res.ok) {
+                            const errData = await res.json().catch(() => ({}));
+                            alert(errData.error || '추천 처리에 실패했습니다.');
+                            return;
+                        }
+                        const data = await res.json();
+                        upCountEl.textContent = data.upCount;
+                        downCountEl.textContent = data.downCount;
+                        metaScoreEl.textContent = data.voteScore;
+                        btnUp.classList.toggle('voted', data.votedUp);
+                        btnDown.classList.toggle('voted', data.votedDown);
+                        starEl.hidden = !data.isPopular;
+                    } catch (err) {
+                        alert('서버와 통신 중 오류가 발생했습니다.');
+                    }
+                }
+
+                btnUp.addEventListener('click', () => toggleVote('up'));
+                btnDown.addEventListener('click', () => toggleVote('down'));
+
+                // 답글 입력창 열기 / 닫기
+                document.querySelectorAll('.btn-reply-toggle').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const idx = btn.dataset.idx;
+                        const wrap = document.getElementById(`reply-form-${idx}`);
+                        if (!wrap) return;
+                        const willOpen = wrap.hidden;
+                        document.querySelectorAll('.reply-form-wrap').forEach((el) => {
+                            el.hidden = true;
+                        });
+                        if (willOpen) {
+                            wrap.hidden = false;
+                            const ta = wrap.querySelector('textarea');
+                            if (ta) ta.focus();
+                        }
+                    });
+                });
 
         document.querySelectorAll('.btn-reply-cancel').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -250,6 +295,31 @@
                 if (wrap) wrap.hidden = true;
             });
         });
+
+        // 댓글 / 답글 이모티콘 선택기 (클릭 시 1클릭 즉시 등록)
+        document.querySelectorAll('.comment-emo-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const form = btn.closest('form');
+                const panel = form ? form.querySelector('.emoticon-picker-panel') : null;
+                if (!form || !panel) return;
+
+                const willOpen = panel.hidden;
+                document.querySelectorAll('.emoticon-picker-panel').forEach((el) => {
+                    el.hidden = true;
+                });
+
+                if (willOpen) {
+                    panel.hidden = false;
+                    await EmoticonPicker.mount(panel, (item) => {
+                        const textarea = form.querySelector('textarea[name="content"]');
+                        if (!textarea) return;
+                        textarea.value = `:emo:${item.code}:`;
+                        form.submit();
+                    });
+                }
+            });
+        });
     </script>
 </body>
+
 </html>

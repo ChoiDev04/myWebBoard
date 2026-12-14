@@ -1181,13 +1181,18 @@ a.page-item:hover {
     user-select: none;
 }
 
-.comment-gif {
+.comment-gif,
+.comment-sticker {
     display: block;
     width: 100px;
     height: 100px;
     object-fit: contain;
-    border-radius: 3px;
+    border-radius: 4px;
     background-color: #141414;
+}
+
+.comment-sticker {
+    background-color: transparent;
 }
 
 /* 댓글 / 답글 입력창 */
@@ -1221,8 +1226,140 @@ a.page-item:hover {
     border-bottom: 1px solid #2e2e2e;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
     font-size: 13px;
+}
+
+.comment-form-head-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.comment-emo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: 1px solid #3c3c3c;
+    border-radius: 2px;
+    padding: 3px 9px;
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.comment-emo-btn:hover {
+    background-color: #2f2f2f;
+    border-color: #5a5a5a;
+    color: #ffffff;
+}
+
+/* 이모티콘 선택 패널 */
+.emoticon-picker-panel {
+    background-color: #161616;
+    border-bottom: 1px solid #2e2e2e;
+}
+
+.emoticon-picker-panel[hidden] {
+    display: none;
+}
+
+.editor-emo-panel {
+    border: 1px solid #383838;
+    border-radius: 2px;
+    margin-bottom: 8px;
+}
+
+.form-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.form-label-row .form-label {
+    margin-bottom: 0;
+}
+
+.emo-loading {
+    padding: 18px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.emo-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 10px;
+    background-color: #1e1e1e;
+    border-bottom: 1px solid #2c2c2c;
+    overflow-x: auto;
+}
+
+.emo-tab {
+    padding: 5px 10px;
+    background-color: #252525;
+    border: 1px solid #3a3a3a;
+    border-radius: 2px;
+    color: var(--text-sub);
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.emo-tab:hover {
+    background-color: #303030;
+    color: #ffffff;
+}
+
+.emo-tab.active {
+    background-color: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.emo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+    padding: 10px;
+    max-height: 330px;
+    overflow-y: auto;
+}
+
+.emo-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    background-color: #1f1f1f;
+    border: 1px solid #2e2e2e;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s, transform 0.1s;
+}
+
+.emo-item:hover {
+    background-color: #2c2c2c;
+    border-color: #5a5a5a;
+    transform: scale(1.04);
+}
+
+.emo-item img {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    display: block;
 }
 
 .comment-form-title {
@@ -1405,6 +1542,16 @@ a.page-item:hover {
     height: auto;
     margin: 8px 0;
     border-radius: 3px;
+}
+
+.ql-editor img[src^="/images/emoticons/"] {
+    display: inline-block;
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    vertical-align: bottom;
+    margin: 4px;
+    border-radius: 4px;
 }
 
 /* Quill bubble 뷰어 (글보기 전용) */

@@ -58,15 +58,34 @@ function initBoardEditor(options) {
         }
     });
 
-    // Base64 이미지 붙여넣기/드롭 방지 (DB TEXT 용량 보호)
+    // Base64 이미지 붙여넣기/드롭 방지 (DB TEXT 용량 보호, 내장 이모티콘 경로는 허용)
     quill.clipboard.addMatcher('IMG', (node, delta) => {
         const src = node.getAttribute('src') || '';
-        if (!/^https?:\/\//i.test(src)) {
+        if (!/^https?:\/\//i.test(src) && !src.startsWith('/images/emoticons/')) {
             alert('로컬 이미지 직접 첨부는 지원하지 않습니다. 상단 이미지 버튼으로 외부 URL(Imgur, Tenor 등)을 넣어주세요.');
             return new (Quill.import('delta'))();
         }
         return delta;
     });
+
+    // 게시글 에디터 이모티콘 삽입 버튼 연결
+    const emoBtn = document.getElementById('btn-editor-emoticon');
+    const emoPanel = document.getElementById('editor-emoticon-picker');
+    if (emoBtn && emoPanel && typeof EmoticonPicker !== 'undefined') {
+        emoBtn.addEventListener('click', async () => {
+            const willOpen = emoPanel.hidden;
+            emoPanel.hidden = !willOpen;
+            if (willOpen) {
+                await EmoticonPicker.mount(emoPanel, (item) => {
+                    const range = quill.getSelection(true);
+                    const insertAt = range ? range.index : quill.getLength();
+                    quill.insertEmbed(insertAt, 'image', item.url, 'user');
+                    quill.setSelection(insertAt + 1, 'silent');
+                    emoPanel.hidden = true;
+                });
+            }
+        });
+    }
 
     // 기존 글 불러오기 (Delta JSON 또는 구버전 일반 텍스트 모두 지원)
     if (typeof initialContent === 'string' && initialContent.length > 0) {

@@ -18,12 +18,15 @@ const PORT = Number(process.env.PORT) || 3000;
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// 정적 파일 서비스 설정
+// 정적 파일 서비스 설정 (이모티콘 이미지는 브라우저 캐시 활용)
+app.use('/images/emoticons', express.static(path.join(__dirname, 'public', 'images', 'emoticons'), {
+    maxAge: '7d'
+}));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // 바디파서
 app.use(express.json()); // application/json 파싱
-app.use(express.urlencoded({extended:true})); // application/x-www-form-urlencoded 파싱
+app.use(express.urlencoded({ extended: true })); // application/x-www-form-urlencoded 파싱
 
 // 세션 설정
 const session = require('express-session');
@@ -32,7 +35,7 @@ app.use(session({
     resave: false,
     saveUninitialized: true,
     cookie: {
-        maxAge: 1000*60*24
+        maxAge: 1000 * 60 * 24
     }
 }));
 

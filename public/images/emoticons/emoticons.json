@@ -1,0 +1,442 @@
+{
+  "categories": [
+    {
+      "id": "SUYAandSUHO",
+      "name": "수야&수호",
+      "items": [
+        {
+          "code": "SUYAandSUHO/hello",
+          "file": "hello.webp",
+          "url": "/images/emoticons/SUYAandSUHO/hello.webp",
+          "label": "안녕!"
+        },
+        {
+          "code": "SUYAandSUHO/love",
+          "file": "love.webp",
+          "url": "/images/emoticons/SUYAandSUHO/love.webp",
+          "label": "사랑해"
+        },
+        {
+          "code": "SUYAandSUHO/are_you_t",
+          "file": "are_you_t.webp",
+          "url": "/images/emoticons/SUYAandSUHO/are_you_t.webp",
+          "label": "너 T야?"
+        },
+        {
+          "code": "SUYAandSUHO/fighting",
+          "file": "fighting.webp",
+          "url": "/images/emoticons/SUYAandSUHO/fighting.webp",
+          "label": "화이팅!"
+        },
+        {
+          "code": "SUYAandSUHO/not_even",
+          "file": "not_even.webp",
+          "url": "/images/emoticons/SUYAandSUHO/not_even.webp",
+          "label": "이븐하게 익지 않았어요"
+        },
+        {
+          "code": "SUYAandSUHO/best",
+          "file": "best.webp",
+          "url": "/images/emoticons/SUYAandSUHO/best.webp",
+          "label": "최고야!"
+        },
+        {
+          "code": "SUYAandSUHO/delicious",
+          "file": "delicious.webp",
+          "url": "/images/emoticons/SUYAandSUHO/delicious.webp",
+          "label": "어? 맛있는데?!"
+        },
+        {
+          "code": "SUYAandSUHO/thanks",
+          "file": "thanks.webp",
+          "url": "/images/emoticons/SUYAandSUHO/thanks.webp",
+          "label": "고마워~"
+        },
+        {
+          "code": "SUYAandSUHO/me_why",
+          "file": "me_why.webp",
+          "url": "/images/emoticons/SUYAandSUHO/me_why.webp",
+          "label": "제가요? 왜요? 제가 왜요?"
+        },
+        {
+          "code": "SUYAandSUHO/cry",
+          "file": "cry.webp",
+          "url": "/images/emoticons/SUYAandSUHO/cry.webp",
+          "label": "흑흑...ㅠㅠ"
+        },
+        {
+          "code": "SUYAandSUHO/truth_room",
+          "file": "truth_room.webp",
+          "url": "/images/emoticons/SUYAandSUHO/truth_room.webp",
+          "label": "진실의 방으로"
+        },
+        {
+          "code": "SUYAandSUHO/late",
+          "file": "late.webp",
+          "url": "/images/emoticons/SUYAandSUHO/late.webp",
+          "label": "헉! 지각?!"
+        },
+        {
+          "code": "SUYAandSUHO/clear_eyes",
+          "file": "clear_eyes.webp",
+          "url": "/images/emoticons/SUYAandSUHO/clear_eyes.webp",
+          "label": "맑은 눈의 광인"
+        },
+        {
+          "code": "SUYAandSUHO/genius",
+          "file": "genius.webp",
+          "url": "/images/emoticons/SUYAandSUHO/genius.webp",
+          "label": "나 어쩌면 천재일지도?!"
+        },
+        {
+          "code": "SUYAandSUHO/study_hard",
+          "file": "study_hard.webp",
+          "url": "/images/emoticons/SUYAandSUHO/study_hard.webp",
+          "label": "열공하자!"
+        },
+        {
+          "code": "SUYAandSUHO/please",
+          "file": "please.webp",
+          "url": "/images/emoticons/SUYAandSUHO/please.webp",
+          "label": "부탁해"
+        },
+        {
+          "code": "SUYAandSUHO/save_me",
+          "file": "save_me.webp",
+          "url": "/images/emoticons/SUYAandSUHO/save_me.webp",
+          "label": "살려주세요..."
+        },
+        {
+          "code": "SUYAandSUHO/even_better",
+          "file": "even_better.webp",
+          "url": "/images/emoticons/SUYAandSUHO/even_better.webp",
+          "label": "오히려 좋아!"
+        },
+        {
+          "code": "SUYAandSUHO/good_night",
+          "file": "good_night.webp",
+          "url": "/images/emoticons/SUYAandSUHO/good_night.webp",
+          "label": "잘 자~"
+        },
+        {
+          "code": "SUYAandSUHO/stop",
+          "file": "stop.webp",
+          "url": "/images/emoticons/SUYAandSUHO/stop.webp",
+          "label": "멈춰!"
+        },
+        {
+          "code": "SUYAandSUHO/who_are_you",
+          "file": "who_are_you.webp",
+          "url": "/images/emoticons/SUYAandSUHO/who_are_you.webp",
+          "label": "너 혹시 뭐 돼?"
+        },
+        {
+          "code": "SUYAandSUHO/hurry",
+          "file": "hurry.webp",
+          "url": "/images/emoticons/SUYAandSUHO/hurry.webp",
+          "label": "호다닥!"
+        },
+        {
+          "code": "SUYAandSUHO/okay",
+          "file": "okay.webp",
+          "url": "/images/emoticons/SUYAandSUHO/okay.webp",
+          "label": "오케이!"
+        },
+        {
+          "code": "SUYAandSUHO/dont_care",
+          "file": "dont_care.webp",
+          "url": "/images/emoticons/SUYAandSUHO/dont_care.webp",
+          "label": "알빠임?"
+        },
+        {
+          "code": "SUYAandSUHO/goodbye_semester",
+          "file": "goodbye_semester.webp",
+          "url": "/images/emoticons/SUYAandSUHO/goodbye_semester.webp",
+          "label": "안녕히 계세요 여러분~! (종강)"
+        },
+        {
+          "code": "SUYAandSUHO/congrats",
+          "file": "congrats.webp",
+          "url": "/images/emoticons/SUYAandSUHO/congrats.webp",
+          "label": "축하해!"
+        },
+        {
+          "code": "SUYAandSUHO/is_this_real",
+          "file": "is_this_real.webp",
+          "url": "/images/emoticons/SUYAandSUHO/is_this_real.webp",
+          "label": "이게 왜 진짜임?!"
+        },
+        {
+          "code": "SUYAandSUHO/what_do_you_mean",
+          "file": "what_do_you_mean.webp",
+          "url": "/images/emoticons/SUYAandSUHO/what_do_you_mean.webp",
+          "label": "그게 무슨 소리니..."
+        },
+        {
+          "code": "SUYAandSUHO/anyway_im_right",
+          "file": "anyway_im_right.webp",
+          "url": "/images/emoticons/SUYAandSUHO/anyway_im_right.webp",
+          "label": "아무튼 내 말이 맞음"
+        },
+        {
+          "code": "SUYAandSUHO/hmph",
+          "file": "hmph.webp",
+          "url": "/images/emoticons/SUYAandSUHO/hmph.webp",
+          "label": "흥!"
+        },
+        {
+          "code": "SUYAandSUHO/yummy",
+          "file": "yummy.webp",
+          "url": "/images/emoticons/SUYAandSUHO/yummy.webp",
+          "label": "냠냠~"
+        },
+        {
+          "code": "SUYAandSUHO/semester_end_comes",
+          "file": "semester_end_comes.webp",
+          "url": "/images/emoticons/SUYAandSUHO/semester_end_comes.webp",
+          "label": "종강은 온다...!"
+        },
+        {
+          "code": "SUYAandSUHO/good_job",
+          "file": "good_job.webp",
+          "url": "/images/emoticons/SUYAandSUHO/good_job.webp",
+          "label": "수고했어!"
+        }
+      ]
+    },
+    {
+      "id": "SUYAandSUHO_eng",
+      "name": "영문 밈",
+      "items": [
+        {
+          "code": "SUYAandSUHO_eng/absolute_cinema_suya",
+          "file": "absolute_cinema_suya.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/absolute_cinema_suya.webp",
+          "label": "ABSOLUTE CINEMA (수야)"
+        },
+        {
+          "code": "SUYAandSUHO_eng/absolute_cinema_suho",
+          "file": "absolute_cinema_suho.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/absolute_cinema_suho.webp",
+          "label": "ABSOLUTE CINEMA (수호)"
+        },
+        {
+          "code": "SUYAandSUHO_eng/let_him_cook_suya",
+          "file": "let_him_cook_suya.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/let_him_cook_suya.webp",
+          "label": "LET HIM COOK! (수야)"
+        },
+        {
+          "code": "SUYAandSUHO_eng/chill_guy",
+          "file": "chill_guy.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/chill_guy.webp",
+          "label": "CHILL GUY"
+        },
+        {
+          "code": "SUYAandSUHO_eng/let_him_cook_suho",
+          "file": "let_him_cook_suho.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/let_him_cook_suho.webp",
+          "label": "LET HIM COOK! (수호)"
+        },
+        {
+          "code": "SUYAandSUHO_eng/locked_in",
+          "file": "locked_in.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/locked_in.webp",
+          "label": "LOCKED IN"
+        },
+        {
+          "code": "SUYAandSUHO_eng/six_seven",
+          "file": "six_seven.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/six_seven.webp",
+          "label": "6-7"
+        },
+        {
+          "code": "SUYAandSUHO_eng/this_is_fine_suya",
+          "file": "this_is_fine_suya.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/this_is_fine_suya.webp",
+          "label": "THIS IS FINE (수야)"
+        },
+        {
+          "code": "SUYAandSUHO_eng/this_is_fine_suho",
+          "file": "this_is_fine_suho.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/this_is_fine_suho.webp",
+          "label": "THIS IS FINE (수호)"
+        },
+        {
+          "code": "SUYAandSUHO_eng/pedro_pedro",
+          "file": "pedro_pedro.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/pedro_pedro.webp",
+          "label": "PEDRO PEDRO PEDRO"
+        },
+        {
+          "code": "SUYAandSUHO_eng/bro_is_cooked_suho",
+          "file": "bro_is_cooked_suho.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/bro_is_cooked_suho.webp",
+          "label": "BRO IS COOKED (수호)"
+        },
+        {
+          "code": "SUYAandSUHO_eng/emotional_damage",
+          "file": "emotional_damage.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/emotional_damage.webp",
+          "label": "EMOTIONAL DAMAGE!"
+        },
+        {
+          "code": "SUYAandSUHO_eng/trying_not_to_laugh",
+          "file": "trying_not_to_laugh.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/trying_not_to_laugh.webp",
+          "label": "TRYING NOT TO LAUGH"
+        },
+        {
+          "code": "SUYAandSUHO_eng/sigma",
+          "file": "sigma.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/sigma.webp",
+          "label": "SIGMA"
+        },
+        {
+          "code": "SUYAandSUHO_eng/live_reaction_suho",
+          "file": "live_reaction_suho.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/live_reaction_suho.webp",
+          "label": "LIVE REACTION (수호)"
+        },
+        {
+          "code": "SUYAandSUHO_eng/bro_is_cooked_suya",
+          "file": "bro_is_cooked_suya.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/bro_is_cooked_suya.webp",
+          "label": "BRO IS COOKED... (수야)"
+        },
+        {
+          "code": "SUYAandSUHO_eng/aura_plus",
+          "file": "aura_plus.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/aura_plus.webp",
+          "label": "AURA +1000"
+        },
+        {
+          "code": "SUYAandSUHO_eng/vibing",
+          "file": "vibing.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/vibing.webp",
+          "label": "VIBING"
+        },
+        {
+          "code": "SUYAandSUHO_eng/aura_minus",
+          "file": "aura_minus.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/aura_minus.webp",
+          "label": "AURA -1000"
+        },
+        {
+          "code": "SUYAandSUHO_eng/were_so_back",
+          "file": "were_so_back.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/were_so_back.webp",
+          "label": "WE'RE SO BACK"
+        },
+        {
+          "code": "SUYAandSUHO_eng/big_brain",
+          "file": "big_brain.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/big_brain.webp",
+          "label": "BIG BRAIN"
+        },
+        {
+          "code": "SUYAandSUHO_eng/chipi_chapa",
+          "file": "chipi_chapa.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/chipi_chapa.webp",
+          "label": "CHIPI CHIPI CHAPA CHAPA"
+        },
+        {
+          "code": "SUYAandSUHO_eng/it_is_what_it_is",
+          "file": "it_is_what_it_is.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/it_is_what_it_is.webp",
+          "label": "IT IS WHAT IT IS"
+        },
+        {
+          "code": "SUYAandSUHO_eng/live_reaction_suya",
+          "file": "live_reaction_suya.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/live_reaction_suya.webp",
+          "label": "LIVE REACTION (수야)"
+        },
+        {
+          "code": "SUYAandSUHO_eng/gigachad",
+          "file": "gigachad.webp",
+          "url": "/images/emoticons/SUYAandSUHO_eng/gigachad.webp",
+          "label": "GIGACHAD"
+        }
+      ]
+    },
+    {
+      "id": "SUYAandSUHO_kmeme",
+      "name": "K-밈",
+      "items": [
+        {
+          "code": "SUYAandSUHO_kmeme/for_real",
+          "file": "for_real.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/for_real.webp",
+          "label": "ㄹㅇ이가;"
+        },
+        {
+          "code": "SUYAandSUHO_kmeme/free_period",
+          "file": "free_period.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/free_period.webp",
+          "label": "공강..."
+        },
+        {
+          "code": "SUYAandSUHO_kmeme/accurate",
+          "file": "accurate.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/accurate.webp",
+          "label": "그정도 맞음!"
+        },
+        {
+          "code": "SUYAandSUHO_kmeme/not_that_much",
+          "file": "not_that_much.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/not_that_much.webp",
+          "label": "그정돈 아닌듯"
+        },
+        {
+          "code": "SUYAandSUHO_kmeme/get_out",
+          "file": "get_out.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/get_out.webp",
+          "label": "넌 나가라~"
+        },
+        {
+          "code": "SUYAandSUHO_kmeme/watch_your_words",
+          "file": "watch_your_words.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/watch_your_words.webp",
+          "label": "말을 삼가해요!!"
+        },
+        {
+          "code": "SUYAandSUHO_kmeme/crazy",
+          "file": "crazy.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/crazy.webp",
+          "label": "미챴지!!!"
+        },
+        {
+          "code": "SUYAandSUHO_kmeme/waiting_fast",
+          "file": "waiting_fast.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/waiting_fast.webp",
+          "label": "빨리 기다리기!!"
+        },
+        {
+          "code": "SUYAandSUHO_kmeme/no_no_no",
+          "file": "no_no_no.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/no_no_no.webp",
+          "label": "아뇨아뇨아뇨아뇨"
+        },
+        {
+          "code": "SUYAandSUHO_kmeme/oh_really_nice",
+          "file": "oh_really_nice.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/oh_really_nice.webp",
+          "label": "얼씨구~좋~댄다~"
+        },
+        {
+          "code": "SUYAandSUHO_kmeme/um",
+          "file": "um.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/um.webp",
+          "label": "엄..."
+        },
+        {
+          "code": "SUYAandSUHO_kmeme/yee_question",
+          "file": "yee_question.webp",
+          "url": "/images/emoticons/SUYAandSUHO_kmeme/yee_question.webp",
+          "label": "예에?!"
+        }
+      ]
+    }
+  ]
+}

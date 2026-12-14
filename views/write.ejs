@@ -57,7 +57,11 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">내용 <span class="label-hint">(이미지 버튼으로 Imgur·Tenor 외부 링크 삽입 가능)</span></label>
+                    <div class="form-label-row">
+                        <label class="form-label">내용 <span class="label-hint">(이미지 버튼으로 Imgur·Tenor 외부 링크 삽입 가능)</span></label>
+                        <button type="button" id="btn-editor-emoticon" class="btn btn-sm"><i class="fa-regular fa-face-smile"></i>이모티콘</button>
+                    </div>
+                    <div id="editor-emoticon-picker" class="emoticon-picker-panel editor-emo-panel" hidden></div>
                     <input type="hidden" id="content" name="content">
                     <div id="editor" class="quill-editor"></div>
                 </div>
@@ -74,6 +78,7 @@
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="/js/emoticonPicker.js"></script>
     <script src="/js/editor.js"></script>
     <script>
         initBoardEditor({
